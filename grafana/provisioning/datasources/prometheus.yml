@@ -1,0 +1,14 @@
+# Auto-provisioned Grafana datasource pointing at the in-network Prometheus.
+# Grafana picks up any YAML files in /etc/grafana/provisioning/datasources/
+# at startup, so this datasource exists from first boot — no clicking
+# required in the UI.
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false

@@ -1,0 +1,17 @@
+# Tells Grafana where to find dashboard JSON files to auto-load on startup.
+# Each `provider` is a directory; every `*.json` inside becomes a dashboard.
+# `foldersFromFilesStructure: true` would mirror subfolders as Grafana
+# folders — left off here because the starter set is flat.
+
+apiVersion: 1
+
+providers:
+  - name: homepage
+    orgId: 1
+    folder: ""
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards

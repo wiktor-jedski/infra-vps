@@ -1,0 +1,55 @@
+# Caddy config for the homepage stack.
+#
+# Notes for a Python/Flask developer:
+#   * Caddy is the reverse proxy. Think nginx, but with a much smaller config
+#     and automatic HTTPS (it talks ACME to Let's Encrypt for any public
+#     domain it serves).
+#   * `{$VAR}` is Caddy's environment-variable substitution (filled at start
+#     time from the container env, which compose populates from `.env`).
+#   * The single site address `{$SITE_DOMAIN}` is `localhost` in dev and
+#     `jedski.pl` in prod — the rest of this file does not need to change
+#     between the two. With `localhost`, Caddy serves over HTTP only and
+#     skips ACME; with a real public domain it provisions a real cert
+#     automatically.
+#   * `reverse_proxy` is the only directive doing real work here: it forwards
+#     incoming requests to the named upstream container on the compose
+#     network, transparently handling Host/X-Forwarded-* headers.
+
+{$SITE_DOMAIN} {
+	# Bare `/grafana` (no trailing slash) doesn't match `/grafana/*` — without
+	# this redirect it falls through to the web-app catch-all and 404s.
+	redir /grafana /grafana/ 308
+
+	# Grafana — gated behind HTTP basic auth on top of Grafana's own login.
+	# `handle` (not `handle_path`) forwards the full URL — Grafana itself
+	# strips the sub-path because `GF_SERVER_SERVE_FROM_SUB_PATH=true`.
+	# (Using `handle_path` here would strip the prefix on the way in, then
+	# Grafana's sub-path logic would re-append it on every redirect — that
+	# produces an infinite `/grafana/` → `/grafana/` loop.)
+	handle /grafana/* {
+		basic_auth {
+			{$CADDY_GRAFANA_USER} {$CADDY_GRAFANA_HASH}
+		}
+		reverse_proxy grafana:3000
+	}
+
+	handle /metrics {
+	  respond 404
+	}
+
+	# Everything else → the Express app.
+	handle {
+		reverse_proxy web:3000
+	}
+
+	# Pipe Caddy's own access log to stdout so `docker compose logs caddy`
+	# shows requests.
+	log {
+		output stdout
+		format console
+	}
+}
+
+www.jedski.pl {
+	redir https://jedski.pl{uri} permanent
+}
