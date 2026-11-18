@@ -37,7 +37,7 @@ services:
       - observability
 
   grafana:
-    image: grafana/grafana:v13.0.2
+    image: grafana/grafana:13.0.2
     container_name: grafana
     restart: unless-stopped
     environment:
