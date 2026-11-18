@@ -39,7 +39,7 @@
 
 	# Everything else → the Express app.
 	handle {
-		reverse_proxy web:3000
+		reverse_proxy homepage-web:3000
 	}
 
 	# Pipe Caddy's own access log to stdout so `docker compose logs caddy`

@@ -22,7 +22,7 @@ scrape_configs:
     metrics_path: /metrics
     static_configs:
       - targets:
-          - web:3000
+          - homepage-web:3000
 
   - job_name: node-exporter
     static_configs:
