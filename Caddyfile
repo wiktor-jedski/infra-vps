@@ -53,3 +53,22 @@
 www.jedski.pl {
 	redir https://jedski.pl{uri} permanent
 }
+
+obiad.jedski.pl {
+	handle /metrics* {
+		respond 404
+	}
+	handle /health {
+		respond 404
+	}
+	handle /api/* {
+		reverse_proxy obiad-api:8080
+	}
+	handle {
+		reverse_proxy obiad-web:8080
+	}
+}
+
+www.obiad.jedski.pl {
+    redir https://obiad.jedski.pl{uri} permanent
+  }
