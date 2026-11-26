@@ -19,6 +19,7 @@ services:
       - default
       - proxy-homepage
       - proxy-obiad
+      - proxy-changes
 
   prometheus:
     image: prom/prometheus:v3.5.4
@@ -82,6 +83,8 @@ networks:
   proxy-homepage:
     external: true
   proxy-obiad:
+    external: true
+  proxy-changes:
     external: true
   observability:
     external: true

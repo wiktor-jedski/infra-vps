@@ -34,3 +34,9 @@ scrape_configs:
     static_configs:
       - targets:
           - obiad-api:8080
+
+  - job_name: changes
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - changes-api:8080

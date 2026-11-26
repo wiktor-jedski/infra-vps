@@ -72,3 +72,15 @@ obiad.jedski.pl {
 www.obiad.jedski.pl {
     redir https://obiad.jedski.pl{uri} permanent
   }
+
+changes.jedski.pl {
+	@internal path /metrics* /healthz
+	route {
+		respond @internal 404
+		reverse_proxy changes-web:80
+	}
+}
+
+www.changes.jedski.pl {
+    redir https://changes.jedski.pl{uri} permanent
+  }
