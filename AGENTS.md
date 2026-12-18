@@ -1,4 +1,21 @@
+# infra-vps
+
+Infrastructure for personal VPS.
+
+## Language
+
+Use ASD-STE100 inspired form.
+Do not use 'Do not' closure in each paragraph.
+First person forbidden.
+
+## Commits
+
+Keep commit messages concise.
+Commit and push after each bout of work.
+State blockers.
+
 ## Agent skills
+
 ### Issue tracker
 
 Use GitHub Issues for `wiktor-jedski/infra-vps`. See `docs/agents/issue-tracker.md`.
