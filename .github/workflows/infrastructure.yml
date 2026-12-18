@@ -1,0 +1,37 @@
+name: Infrastructure
+
+'on':
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate infrastructure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Cache the validator image
+        id: validator
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/validator.tar
+          key: validator-${{ runner.arch }}-${{ hashFiles('validation/**') }}
+      - name: Load the cached validator
+        if: steps.validator.outputs.cache-hit == 'true'
+        run: docker image load -i "$RUNNER_TEMP/validator.tar"
+      - name: Build the validator
+        if: steps.validator.outputs.cache-hit != 'true'
+        run: |
+          docker build --platform linux/amd64 -t infra-validator:local validation
+          docker image save -o "$RUNNER_TEMP/validator.tar" infra-validator:local
+      - name: Check Git history, configuration and rendered resources
+        run: bash scripts/validate.sh
