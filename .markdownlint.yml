@@ -1,0 +1,3 @@
+default: true
+# Allow long paragraphs and tables without hard wrapping.
+MD013: false

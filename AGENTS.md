@@ -27,4 +27,3 @@ Use only `started`, `solved`, and `wontfix` as issue state labels. See `docs/age
 ### Domain docs
 
 Use a single-context layout with `CONTEXT.md` and `docs/adr/` at the repository root. See `docs/agents/domain.md`.
-
