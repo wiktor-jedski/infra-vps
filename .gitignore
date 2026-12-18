@@ -1,0 +1,41 @@
+# Runtime inputs and workstation overrides
+.env
+.env.*
+!.env.example
+*.env
+*.local.yaml
+*.local.yml
+compose.override.*
+docker-compose.override.*
+values.override.*
+
+# Cluster access, unsealed inputs and key material
+.kube/
+kubeconfig*
+*.kubeconfig
+k3s.yaml
+.ssh/
+id_rsa*
+id_ed25519*
+*.key
+*.pem
+*.p12
+*.pfx
+secret.yaml
+secret.yml
+secrets.yaml
+secrets.yml
+*.secret.yaml
+*.secret.yml
+secrets/
+
+# Database, audio and sealing-key backups
+backup/
+backups/
+*.bak
+*.dump
+*.sql
+*.sql.gz
+*.tar
+*.tar.*
+*.tgz
