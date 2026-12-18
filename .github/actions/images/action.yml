@@ -1,0 +1,32 @@
+name: Scan application images
+description: Check the entire local release before pushing any image to GHCR.
+inputs:
+  token:
+    description: Workflow package token for master releases only
+    required: false
+  data-revision:
+    description: Verified Obiad catalog commit for master releases
+    required: false
+outputs:
+  refs:
+    description: Complete release as space-separated GHCR digest references
+    value: ${{ steps.images.outputs.refs }}
+runs:
+  using: composite
+  steps:
+    - name: Install Trivy
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      run: |
+        curl -fsSL --retry 3 -o trivy.tgz \
+          https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+        echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tgz' | sha256sum -c -
+        tar xzf trivy.tgz trivy
+    - name: Scan and release
+      id: images
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        PACKAGE_TOKEN: ${{ inputs.token }}
+        DATA_REVISION: ${{ inputs.data-revision }}
+      run: python3 -I "$GITHUB_ACTION_PATH/../release.py" images

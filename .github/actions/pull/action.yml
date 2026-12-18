@@ -1,0 +1,19 @@
+name: Verify private images
+description: Check package visibility and pull a complete release by digest.
+inputs:
+  token:
+    description: Read-only workflow package token
+    required: true
+  refs:
+    description: Space-separated GHCR digest references from the release job
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Pull private images
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        PACKAGE_TOKEN: ${{ inputs.token }}
+        RELEASE_REFS: ${{ inputs.refs }}
+      run: python3 -I "$GITHUB_ACTION_PATH/../release.py" pull
