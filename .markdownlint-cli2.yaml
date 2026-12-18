@@ -1,3 +1,0 @@
-noInlineConfig: true
-customRules:
-  - ./scripts/paragraph-length.cjs
