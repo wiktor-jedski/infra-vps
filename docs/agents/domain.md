@@ -1,15 +1,13 @@
 # Domain docs
 
-## Single-context layout
+Read `CONTEXT.md` and relevant decisions in `docs/adr/` before exploring.
 
-Before exploring the repository, read `CONTEXT.md` at the root and the relevant architecture decision records (ADRs) in `docs/adr/`.
+Skip missing files silently. Use `/domain-modeling` to record agreed terms.
 
-If a file or directory is absent, continue silently. Use `/domain-modeling` to create the glossary when the first term is agreed and an ADR when a decision needs a record.
+Create an ADR only when a decision needs a record.
 
-## Use the glossary
+Use glossary terms in issues, proposals, hypotheses and tests. Avoid synonyms.
 
-Use the terms in `CONTEXT.md` in issue titles, proposals, hypotheses, and tests. Avoid synonyms the glossary excludes. If a term is missing, check for an existing equivalent before raising a gap with `/domain-modeling`.
+Check for an equivalent term before reporting a gap.
 
-## Flag conflicts
-
-If a proposal conflicts with an ADR, cite the ADR number and title. Explain the conflict and why the decision merits review.
+For conflicts, cite the ADR number and title. Explain why it needs review.

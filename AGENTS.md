@@ -1,29 +1,31 @@
 # infra-vps
 
-Infrastructure for personal VPS.
+Infrastructure for a personal VPS.
 
 ## Language
 
-Use ASD-STE100 inspired form.
-Do not use 'Do not' closure in each paragraph.
-First person forbidden.
+Use ASD-STE100 style. Write in active voice. Avoid first person.
+
+State the action. Avoid repeated “Do not” endings.
+
+Limit each Markdown paragraph and line to 80 characters. Cut words, not lines.
+
+Run `npx markdownlint-cli2@0.24.2 "**/*.md"` before committing.
 
 ## Commits
 
-Keep commit messages concise.
-Commit and push after each bout of work.
-State blockers.
+Commit and push each change. Keep messages short. State blockers.
 
 ## Agent skills
 
 ### Issue tracker
 
-Use GitHub Issues for `wiktor-jedski/infra-vps`. See `docs/agents/issue-tracker.md`.
+Use GitHub Issues. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
-Use only `started`, `solved`, and `wontfix` as issue state labels. See `docs/agents/triage-labels.md`.
+Use `started`, `solved` or `wontfix`. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
-Use a single-context layout with `CONTEXT.md` and `docs/adr/` at the repository root. See `docs/agents/domain.md`.
+Use one glossary and one ADR directory. See `docs/agents/domain.md`.

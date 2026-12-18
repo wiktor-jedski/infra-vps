@@ -1,268 +1,326 @@
 # VPS architecture
 
-**Status: approved design, not yet deployed.** Active means selected for the target system. The [implementation plan](implementation-plan.md) defines the migration order and verification gates. The [decision index](#decision-index) records the 33 choices behind the design.
+Approved design. Compose still runs production. See the [migration plan][plan].
+
+[plan]: implementation-plan.md
 
 ## System overview
 
-Today, an operator uses SSH to pull Obiad images, build Homepage and Changes, and run Docker Compose. This repository owns the shared Caddy, Prometheus, Grafana and node-exporter stack. Its Compose `default` network is in use: it connects Caddy, Grafana and Prometheus. Do not remove it independently of the stack.
+Over SSH, the operator pulls Obiad and builds Homepage and Changes.
 
-The target is one K3s node on the existing VPS. Each application repository produces private images. A reviewed change to `infra-vps` selects the exact images to deploy. Argo CD reconciles that change without giving CI access to Kubernetes. The system favors reproducible releases over high availability.
+Compose `default` connects Caddy, Grafana and Prometheus. Keep it until cutover.
+
+The target runs on one VPS. A node failure stops all workloads.
 
 ```mermaid
 flowchart LR
-    Data[Private obiad-data] -->|Pinned revision| CI[Application workflows]
-    CI -->|Scanned images| Registry[Private GHCR]
-    CI -->|GitHub App opens PR| PR[Release digests]
+    Data[Private obiad-data] -->|Pinned revision| CI[Application CI]
+    CI -->|Scanned images| GHCR[Private GHCR]
+    CI -->|GitHub App| PR[Digest PR]
     PR -->|Checks and operator merge| Git[Public infra-vps master]
-    subgraph VPS[Single K3s node]
-        Argo[Argo CD] -->|Reconciles| Resources[Kubernetes resources]
-        Node[Kubelet] -->|Starts| Pods[Application pods]
+    subgraph VPS[One K3s node]
+        Argo[Argo CD] -->|Reconciles| Resources[Workloads]
         Resources -->|Declare| Pods
-        Edge[Caddy] -->|ClusterIP Services| Pods
+        Kubelet -->|Starts| Pods
+        Caddy -->|ClusterIP Services| Pods
     end
     Git -->|Read only| Argo
-    Registry -->|Pull by digest| Node
-    Client[Public clients] -->|HTTPS| Edge
+    GHCR -->|Pull by digest| Kubelet
+    Clients -->|HTTPS| Caddy
 ```
+
+All entries are active design choices. Each states its purpose and dependencies.
 
 ## ARCH-001 — Host and bootstrap
 
-| Attribute | Value |
-| --- | --- |
-| Type | Deployment |
-| Status | Active |
-| Requirements | Architecture overhead: fit the current host and make installation repeatable by one operator. |
-| Dependencies | Existing VPS, operator workstation, SSH, K3s, Helm |
+Deployment: fit the control plane and workloads on the existing VPS.
 
-**Responsibility:** Establish the cluster and hand control of production workloads to GitOps.
+Requires the operator workstation, SSH, K3s and Helm.
 
-One VPS runs the control plane and workloads. Install a pinned K3s release manually with Traefik disabled, ServiceLB, local-path storage, network policy enforcement and secrets encryption at rest. Bootstrap non-HA Argo CD and Sealed Secrets from pinned Helm charts. Back up the sealing keys, prepare initial credentials and apply the root Argo CD Application. Record bootstrap configuration in Git without host secrets. Do not give Helm and Argo CD competing ownership of the same resources.
+- Install pinned K3s manually. Disable Traefik. Enable ServiceLB and local-path.
+- Enforce network policies and encrypt Secrets at rest.
+- Pin Helm charts for non-HA Argo CD and Sealed Secrets.
+- Back up sealing keys. Prepare credentials. Apply the root Application.
+- Commit bootstrap settings without secrets. Give each resource one owner.
 
-Use single replicas by default. Measure allocatable resources and peak use before setting requests and memory limits. Reserve room for the OS, control plane, image extraction, setup Jobs and overlapping rollout pods. Limit log growth, reclaim unused images and bound metrics storage. Avoid arbitrary CPU limits. Historical sizing notes are not measurements of the current host.
+Default to one replica. Measure allocatable capacity and peak demand first.
 
-A node loss takes down every workload. Pod restarts can recover processes, not the host or its disk. The disposable k3d cluster exercises the same manifests with isolated credentials, local ports and non-production data. Docker Compose remains the everyday application development environment.
+- Set requests and memory limits from measurements. Avoid arbitrary CPU caps.
+- Reserve space for the OS, K3s, image extraction, Jobs and rollout overlap.
+- Cap logs and metrics. Reclaim unused images.
+
+Use Compose for development and isolated k3d for migration rehearsals.
 
 ## ARCH-002 — Application builds
 
-| Attribute | Value |
-| --- | --- |
-| Type | Module |
-| Status | Active |
-| Requirements | Architecture overhead: produce traceable, private artifacts without exposing production inputs to experimental code. |
-| Dependencies | GitHub Actions, GitHub Container Registry (GHCR), Trivy, application repositories |
+Module: publish a complete private release from one trusted revision.
 
-**Responsibility:** Turn one selected source revision into a complete, scanned release or report failure.
+Requires application repositories, GitHub Actions, Trivy and GHCR.
 
-**Contract:** A release contains the source revision, build mode, test outcome or explicit bypass, and the digest of each required image. Obiad also records its pinned data revision. All six packages under `ghcr.io/wiktor-jedski/` are private: `homepage`, `obiad-frontend`, `obiad-backend`, `obiad-setup`, `changes-frontend` and `changes-backend`.
-
-| Trigger | Application tests | Obiad input | Output |
+| Trigger | Tests | Obiad data | Result |
 | --- | --- | --- | --- |
-| Pull request | Required | Synthetic | Checks only |
-| Push to `master` | Must pass before the release build | Pinned private data | Publish and propose promotion |
-| Manual build of `master` | Bypassed | Pinned private data | Publish and mark the PR as tests bypassed |
-| Manual build of any other branch or commit | Bypassed | Synthetic | Build and scan only; no promotion or production credentials |
+| PR | Required | Synthetic | Checks only |
+| Push to `master` | Pass before build | Pinned | Publish and propose |
+| Manual `master` | Skip | Pinned | Publish and flag bypass in PR |
+| Other manual ref | Skip | Synthetic | Build and scan only |
 
-Only a trusted `master` release may publish or promote. A manually supplied revision must not inherit privileges merely because the workflow definition came from `master`. Keep sensitive steps and credentials out of untrusted builds. Use a protected, read-only deploy key for the private submodule. Do not expose private data through logs, public caches or workflow artifacts.
+Trust the selected source ref, not the branch that defines the workflow.
 
-Scan each final image before publication. Fail on detected secrets and fixable HIGH or CRITICAL vulnerabilities. Report unfixed findings. Exceptions need a reason and expiry. A manual build skips tests, not security checks. Publish the scanned artifacts directly to GHCR with the workflow's package token. Keep registry billing distinct from Actions artifact storage; [GitHub currently exempts container storage and bandwidth](https://docs.github.com/en/billing/concepts/product-billing/github-packages).
+Only trusted `master` releases get production credentials and private data.
+
+- Fetch the pinned submodule with a protected read-only deploy key.
+- Keep private data out of logs, public caches and artifacts.
+- Record source, mode, test result or bypass, digests and Obiad data revision.
+- Scan every final image, including manual builds, before publication.
+- Block secrets and fixable HIGH or CRITICAL findings. Report unfixed ones.
+- Require a reason and expiry for exceptions.
+- Push scanned images directly to GHCR with the workflow package token.
+
+Private packages under `ghcr.io/wiktor-jedski/`:
+
+| App | Complete release |
+| --- | --- |
+| Homepage | `homepage` |
+| Obiad | `obiad-frontend`, `obiad-backend`, `obiad-setup` |
+| Changes | `changes-frontend`, `changes-backend` |
+
+Budget Actions artifacts separately from GHCR storage and bandwidth.
 
 ## ARCH-003 — Promotion into Git
 
-| Attribute | Value |
-| --- | --- |
-| Type | Interface |
-| Status | Active |
-| Requirements | Architecture overhead: keep production approval separate from publication and group related image versions. |
-| Dependencies | ARCH-002, GitHub App, protected `infra-vps` branch |
+Interface: separate image publication from production approval.
 
-**Responsibility:** Propose exactly one application's release for operator review.
+Requires ARCH-002, a GitHub App and protected `infra-vps` branches.
 
-**Contract:** After every required image has been scanned and published, the trusted workflow obtains a short-lived GitHub App installation token. The App is installed only on `infra-vps` with contents and pull requests read/write and metadata read. It opens a PR changing the application's Kustomize image digests. It cannot bypass branch protection. Never put its private key in Git or a workflow for an untrusted ref.
+- Install the App only on `infra-vps`. Grant read access to metadata.
+- Grant read/write access to contents and PRs. Allow no protection bypass.
+- Keep the private key in protected CI, outside Git and untrusted runs.
+- After all images pass and publish, issue a short-lived installation token.
+- Open one Kustomize digest PR per app. Include the ARCH-002 release record.
+- Use the Obiad data revision for traceability, not a second approval.
+- Compare the full set with its build, including unchanged digests.
+- Check for newer releases before merging a delayed proposal.
 
-The PR identifies the source revision, test status, release group and digests. Include the Obiad data revision for traceability, not as a second approval variable. No PR for a partial release, failed scan or non-`master` build. An unchanged digest may remain the same. Check the complete proposed set against that build's release information, not just the changed lines. Review stale proposals before merging; a delayed build must not silently supersede a newer release.
+The operator merges after checks pass. No second reviewer is required.
 
-The operator merges after required checks pass. No second human reviewer is required. The public repository exposes deployment metadata and encrypted secrets, not private source, credentials, recordings or registry contents. A single merge groups desired versions; it does not make Kubernetes updates or database mutations atomic.
+Public Git holds deployment metadata and ciphertext, not private app data.
+
+One merge selects a release. Rollout and database changes are not atomic.
 
 ## ARCH-004 — Desired state and reconciliation
 
-| Attribute | Value |
-| --- | --- |
-| Type | Mechanism |
-| Status | Active |
-| Requirements | Architecture overhead: reproduce the approved state without manual deployment commands. |
-| Dependencies | ARCH-001, ARCH-003, Argo CD, Kustomize, Helm |
+Mechanism: reproduce production from protected `infra-vps` `master`.
 
-**Responsibility:** Reconcile the single production environment from the protected `master` branch of `infra-vps`.
+Requires ARCH-001, ARCH-003, Argo CD, Kustomize and Helm.
 
-The root Application selects the platform and application definitions. Kustomize renders first-party workloads. Use pinned upstream Helm charts where appropriate. Keep local rehearsal overrides out of the production selection. Argo CD reads public Git; it needs neither Git write access nor an image updater.
+- Give Argo CD read-only Git access. Use no image updater.
+- Select platform and app definitions from the root Application. Exclude k3d.
+- Use Kustomize for workloads and pinned Helm charts for upstream software.
+- Enable auto-sync, self-heal, prune, bounded retries and `allowEmpty: false`.
+- Require operator approval to delete namespaces, PVCs or unique state.
+- Check StatefulSet retention, volume reclaim and cascading deletes separately.
 
-Enable automated sync, self-healing and pruning, with `allowEmpty: false` and bounded retries. Require explicit operator control over pruning or deleting namespaces, PVCs and other irreplaceable state. Empty-render protection alone does not protect a single deleted PVC. Check StatefulSet retention, volume reclaim behavior and cascading Application deletion separately.
+An empty-render guard cannot protect a single deleted PVC.
 
-A failed sync must remain visible. Inspect health and events before retrying or reverting. An Argo CD outage pauses reconciliation, not the running workloads. Document how to pause the controlling reconciliation path for maintenance, reconcile the intended change in Git and resume. Reverting Git restores image references only while the digests remain available; it does not reverse database changes.
+Argo CD outages pause sync. Running workloads continue.
+
+- Keep failures visible. Check health and events before retry or revert.
+- For maintenance, pause the controlling sync, update Git, then resume.
+- Reverts need retained images. They cannot undo database writes.
 
 ## ARCH-005 — Credentials and administration
 
-| Attribute | Value |
-| --- | --- |
-| Type | Mechanism |
-| Status | Active |
-| Requirements | Architecture overhead: keep administrative access and plaintext credentials out of public Git and application CI. |
-| Dependencies | ARCH-001, Sealed Secrets, GHCR, SSH |
+Mechanism: restrict each credential to its consumer.
 
-**Responsibility:** Deliver each credential only to its intended consumer.
+Requires ARCH-001, Sealed Secrets, GHCR and SSH.
 
-Seal workstation-generated Secrets for the intended name, namespace and cluster. Commit only encrypted SealedSecrets. The controller creates runtime Secrets for database roles, provider keys, Grafana and namespace-local `imagePullSecrets`. Use read-only package credentials for cluster pulls, never publishing credentials. Keep the GitHub App key and submodule key in protected CI settings, not workload Secrets.
+- Seal on the workstation for one cluster, namespace and name.
+- Commit only SealedSecrets. Use separate sealing keys for k3d.
+- The controller creates database, provider, Grafana and pull Secrets.
+- Use read-only `imagePullSecrets` per namespace. Keep CI keys out of pods.
+- Back up private sealing keys off-host after each renewal. Test recovery.
+- Restore keys before reconciling existing ciphertext.
 
-Store sealing private keys securely off the VPS, refresh the backup after renewal and test recovery. Restore those keys before reconciling existing ciphertext on a rebuilt cluster. Use separate keys for k3d. Encryption at rest does not replace access controls or key backup.
+Expose only SSH and web traffic. Tunnel the Kubernetes API over SSH.
 
-Use a dedicated local kubeconfig context over an SSH tunnel. Preserve Kubernetes API certificate verification. Bind dashboard port forwards to loopback. Keep the API, Argo CD, Prometheus and Grafana off the public internet. Only SSH and the public web listeners need external access.
+Use a dedicated kubeconfig context. Verify the API certificate.
+
+Bind Argo CD, Grafana and Prometheus port forwards to loopback.
 
 ## ARCH-006 — Public HTTP routing
 
-| Attribute | Value |
-| --- | --- |
-| Type | Interface |
-| Status | Active |
-| Requirements | Architecture overhead: preserve public URLs and TLS while isolating Kubernetes administration. |
-| Dependencies | ARCH-001, ARCH-007, DNS, ACME |
+Interface: preserve public URLs and TLS through Caddy in `edge`.
 
-**Responsibility:** Terminate TLS and route requests through Caddy in `edge`.
+Requires ARCH-001, ARCH-007, DNS and ACME.
 
-**Contract:** One Caddy Deployment uses `Recreate`, a ConfigMap for its Caddyfile, a PVC for ACME state and a LoadBalancer Service via ServiceLB. Expose HTTP and HTTPS on TCP 80/443 and preserve HTTP/3 on UDP 443. Reissue certificates on migration. Resolve upstreams through namespace-qualified Kubernetes Service DNS, not pod IPs or Docker aliases.
+- Use one `Recreate` Deployment, a Caddyfile ConfigMap and an ACME PVC.
+- Reissue certificates. Expose TCP 80/443 and UDP 443 via ServiceLB.
+- Use a LoadBalancer Service and namespace-qualified upstream Service names.
+- Redirect `www` permanently to each canonical host. Keep path and query.
+- Deny private paths before matching public routes.
 
-| Public host | Allowed routes | Do not expose |
+| Host | Upstream | Deny |
 | --- | --- | --- |
-| `jedski.pl` | Homepage on port 3000 | `/metrics`, `/grafana` and its subtree |
-| `obiad.jedski.pl` | `/api/*` to backend on 8080; other public requests to frontend on 8080 | `/metrics*`, `/health` |
-| `changes.jedski.pl` | Frontend on 80, which proxies its backend | `/metrics*`, `/healthz` |
+| `jedski.pl` | Homepage:3000 | `/metrics`, `/grafana`, `/grafana/*` |
+| `obiad.jedski.pl` | Frontend or API:8080 | `/metrics*`, `/health` |
+| `changes.jedski.pl` | Frontend:80 | `/metrics*`, `/healthz` |
 
-Preserve permanent `www` redirects to the matching canonical host, including path and query. Apply denials before catch-all routes. Retire the public Grafana route and its Caddy basic-auth credentials. Private Grafana must work without the old public subpath.
+Route Obiad `/api/*` to the backend and other public paths to the frontend.
+
+Changes proxies backend calls through its frontend.
+
+Remove Grafana's public route, Caddy credentials and subpath dependency.
 
 ## ARCH-007 — Network isolation
 
-| Attribute | Value |
+Mechanism: replace Compose networks with explicit traffic rules.
+
+Requires ARCH-001, Kubernetes NetworkPolicy and cluster DNS.
+
+Platform namespaces: `argocd`, `sealed-secrets`, `edge`, `observability`.
+
+Deny ingress and egress by default in `homepage`, `obiad` and `changes`.
+
+Allow both ends of each restricted connection.
+
+| Caller | Destination |
 | --- | --- |
-| Type | Mechanism |
-| Status | Active |
-| Requirements | Architecture overhead: replace isolated Compose networks with explicit pod traffic rules. |
-| Dependencies | ARCH-001, Kubernetes NetworkPolicy, cluster DNS |
+| Caddy | ARCH-006 upstreams only |
+| Prometheus | ARCH-010 scrape targets |
+| Changes frontend | Changes backend, TCP 8080 |
+| Backends and Obiad setup | Own PostgreSQL, TCP 5432 |
+| Pods that need DNS | Cluster DNS, UDP/TCP 53 |
+| Changes backend | Public HTTPS, TCP 443 for OpenAI and Gemini |
 
-**Responsibility:** Limit application traffic to known callers and destinations.
+Exclude cluster and private addresses from HTTPS egress.
 
-Use `argocd`, `sealed-secrets`, `edge`, `observability`, `homepage`, `obiad` and `changes` namespaces. Default-deny both ingress and egress in the three application namespaces. A namespace alone provides no traffic isolation. Allow both ends of a connection when both are restricted.
-
-| Caller | Permitted destination |
-| --- | --- |
-| Caddy | Only the upstreams in ARCH-006 |
-| Prometheus | Homepage, Obiad backend and Changes backend metrics ports; node-exporter |
-| Changes frontend | Changes backend on TCP 8080 |
-| Each backend; Obiad setup Job | Its own PostgreSQL on TCP 5432 |
-| Pods requiring name resolution | Cluster DNS on UDP and TCP 53 |
-| Changes backend | External HTTPS on TCP 443 for OpenAI and Gemini |
-
-Exclude cluster and private destinations from the external HTTPS allowance. Standard NetworkPolicy cannot restrict by DNS name or HTTP path. A metrics port shared with an application endpoint grants network access to that port, not just `/metrics`. Keep HTTP restrictions in the routing layer.
+NetworkPolicy filters ports, not hostnames or paths. Guard HTTP routes in Caddy.
 
 ## ARCH-008 — Persistent state and recovery
 
-| Attribute | Value |
+Data: preserve unique state during the in-place migration.
+
+Requires ARCH-001, ARCH-005 and K3s local-path storage.
+
+Obiad and Changes each own a single-replica PostgreSQL StatefulSet and PVC.
+
+Use PVCs instead of host paths. Local disks survive pod loss, not node loss.
+
+| Owner | Transfer policy |
 | --- | --- |
-| Type | Data |
-| Status | Active |
-| Requirements | Architecture overhead: preserve non-reproducible state through a planned in-place migration. |
-| Dependencies | ARCH-001, ARCH-005, K3s local-path storage |
+| Changes | Restore the database and audio as one pair before startup. |
+| Obiad | Rebuild from the pin only after ruling out unique data. |
+| Caddy | Persist new ACME state. Retain old volumes for rollback. |
+| Grafana | Restore provisioning from Git. Recreate users and settings. |
+| Prometheus | Discard old metrics. Start with a new PVC. |
+| Operator | Secure credentials and sealing keys outside Git. |
 
-**Responsibility:** Define which state to transfer, regenerate or discard.
+Stop Changes writers. Copy a consistent dump and all audio to the workstation.
 
-Each application that needs PostgreSQL owns a separate single-replica StatefulSet and PVC. Use local-path storage and PVCs, not application-specific VPS paths. Disk persistence survives pod replacement, not node loss.
+Include `.identity`. Its value must match the database volume ID.
 
-| Owner | Contract and migration flow |
-| --- | --- |
-| Changes | Stop writers. Save a consistent PostgreSQL dump and the entire audio tree, including `.identity`, to the operator's machine. Restore them together before starting the backend. The database volume ID and file must match. |
-| Obiad | Rebuild PostgreSQL from the pinned release only after verifying no unique state would be lost. Keep the original volume until acceptance. |
-| Caddy | Reissue certificates and persist new ACME state. Preserve the old volumes for rollback. |
-| Observability | Recreate dashboards and datasource from Git. Recreate Grafana users and settings. Discard old metrics and start a fresh Prometheus PVC. |
-| Operator | Preserve required credentials securely and back up sealing keys separately from Git. |
+Retain original volumes through acceptance. No recurring off-site backup exists.
 
-No recurring off-site backup or recovery-time guarantee is included. The one-time migration copy does not cover subsequent writes. Losing the VPS can lose new recordings and database changes.
+Node loss can erase all later writes. No recovery time is guaranteed.
 
 ## ARCH-009 — Release execution
 
-| Attribute | Value |
-| --- | --- |
-| Type | Collaboration |
-| Status | Active |
-| Requirements | Architecture overhead: respect application startup order, single-writer rules and schema compatibility. |
-| Dependencies | ARCH-004, ARCH-005, ARCH-007, ARCH-008 |
+Collaboration: keep setup, schema changes and writers in order.
 
-**Responsibility:** Coordinate Argo CD, Kubernetes controllers, setup Jobs and application pods during updates.
+Requires ARCH-004, ARCH-005, ARCH-007 and ARCH-008.
 
-- **Homepage:** Ship posts, CV and static files inside the image. Use rolling updates and readiness checks. No production content mount.
-- **Obiad:** An operator advances the `obiad-data` submodule pin in `obiad`. Require a clean, matching data checkout. Preserve release metadata, catalog checks, minimum meal count, recipe and photo checksums. Remove `OBIAD_ACCEPTED_DATA_COMMIT`; review of content and publication rights moves to the pin change and release PR. Keep photos embedded in cacheable layers and compile animations with the frontend. Private images do not hide assets delivered to browsers.
-- **Obiad startup:** Run release preflight before database mutation. Wait for PostgreSQL readiness, then run an ordered setup Job that validates the release, provisions roles, migrates, loads the catalog and grants runtime access. Gate the new backend on Job success and the frontend on backend readiness. Use rolling updates only for compatible changes. For incompatible changes, stop affected traffic and old writers before mutation. A failed Job blocks rollout; it does not undo completed migrations.
-- **Changes:** Start the backend only after storage restoration and PostgreSQL readiness. Run one backend replica with `Recreate`. Its exclusive file lock and startup recovery require one writer. Verify the database/audio pair before serving. Roll the frontend separately. Brief interruptions are acceptable.
+Argo CD orders Jobs and workloads. Kubernetes gates rollout on readiness.
+
+### Homepage
+
+Bundle posts, CV and static files. Roll pods without a content mount.
+
+### Obiad
+
+- Advance `obiad-data` manually. Require a clean checkout at the exact pin.
+- Review publication rights at pin change and release PR.
+- Remove `OBIAD_ACCEPTED_DATA_COMMIT`. Retain metadata and catalog checks.
+- Check minimum meal count and recipe and photo checksums.
+- Cache photo layers. Compile animations with the frontend.
+- Treat browser assets as public even when the image is private.
+
+Run preflight before mutation. Wait for PostgreSQL, then run the setup Job.
+
+The Job provisions roles, migrates and loads the catalog before backend rollout.
+
+Wait for backend readiness before frontend rollout. Failure blocks dependents.
+
+A failed Job cannot undo writes. Stop old writers for incompatible changes.
+
+### Changes
+
+Restore PostgreSQL and audio first. Check volume identity before startup.
+
+Use one `Recreate` backend with its file lock and recovery. Tolerate downtime.
+
+Serve the frontend separately. Roll it only when versions are compatible.
 
 ## ARCH-010 — Observability
 
-| Attribute | Value |
-| --- | --- |
-| Type | Module |
-| Status | Active |
-| Requirements | Architecture overhead: maintain existing operational visibility within the host budget. |
-| Dependencies | ARCH-005, ARCH-007, ARCH-008, Prometheus, Grafana, node-exporter |
+Module: preserve dashboards and scrape jobs within the host budget.
 
-**Responsibility:** Preserve the existing metrics and dashboards without introducing an operator.
+Requires ARCH-005, ARCH-007, ARCH-008, Prometheus, Grafana and node-exporter.
 
-**Contract:** In `observability`, run standalone Prometheus with Kubernetes discovery, a node-exporter DaemonSet and Grafana with provisioned dashboards and datasource. Preserve the `homepage-web`, `obiad`, `changes` and `node-exporter` jobs and dashboard label semantics. Verify actual queries, not just target health. Keep the 15-second scrape interval and 15-day retention target, with a measured disk cap that can shorten retention. Access Grafana through port forwarding only.
+- Run standalone Prometheus with Kubernetes discovery in `observability`.
+- Run node-exporter as a DaemonSet. Provision Grafana from Git.
+- Scrape `homepage-web`, `obiad`, `changes` and `node-exporter` every 15s.
+- Scrape the two backends directly. Preserve labels and test dashboard queries.
+- Target 15 days of metrics. A measured disk cap takes precedence.
 
 ## ARCH-011 — Infrastructure validation
 
-| Attribute | Value |
-| --- | --- |
-| Type | Mechanism |
-| Status | Active |
-| Requirements | Architecture overhead: detect unsafe desired-state changes before a merge reaches the single node. |
-| Dependencies | ARCH-003, ARCH-004, GitHub Actions, local k3d |
+Mechanism: reject unsafe changes before merge. Test runtime behavior separately.
 
-**Responsibility:** Verify the Git interface separately from runtime behavior.
+Requires ARCH-003, ARCH-004, GitHub Actions and local k3d.
 
-Require static PR checks: yamllint, Kustomize and Helm rendering, Kubeconform with matching Kubernetes and custom-resource schemas, Trivy configuration scanning, Gitleaks and release consistency checks. Validate rendered output, including immutable application references. Public PR workflows must not receive production credentials or run untrusted code with write privileges. Static checks do not prove image availability, networking or storage recovery. Rehearse those in k3d and verify host-specific behavior during cutover.
+- Lint YAML and Markdown. Render Kustomize and Helm inputs.
+- Run Kubeconform with matching Kubernetes and custom resource schemas.
+- Scan with Trivy and Gitleaks. Check release groups and immutable image refs.
+- Give public PRs no production credentials or write tokens.
+
+Test pulls, networks and recovery in k3d. Check host limits on the VPS.
 
 ## Decision index
 
-The numbered decisions trace the approved design to its implementation surfaces. They are not completion claims.
+Numbers refer to the approved choices, not deployment progress.
 
-| Decision | Choice and reason | Coverage |
+| ID | Choice | Coverage |
 | --- | --- | --- |
-| 01 | K3s for a single host | ARCH-001 |
-| 02 | In-place cutover with planned downtime, not dual operation | ARCH-008, plan phase 7 |
-| 03 | Preserve unique state; regenerate reproducible state | ARCH-008 |
-| 04 | Separate PostgreSQL StatefulSets and local-path PVCs | ARCH-008 |
-| 05 | One local migration copy; defer paid recurring backups | ARCH-008 |
-| 06 | Keep Caddy in-cluster; disable Traefik | ARCH-001, ARCH-006 |
-| 07 | One GitOps repository for platform and applications | ARCH-004 |
-| 08 | Operator merges automated digest PRs | ARCH-003 |
-| 09 | Manual builds on any revision; only trusted `master` promotes | ARCH-002 |
-| 10 | GHCR; keep Obiad assets embedded and optimize layers | ARCH-002, ARCH-009 |
-| 11 | All six application packages private | ARCH-002 |
-| 12 | Sealed Secrets and K3s encryption at rest | ARCH-005 |
-| 13 | Public `infra-vps` after history audit | ARCH-003, plan phase 1 |
-| 14 | Application CI coordinates releases; Argo CD deploys | ARCH-003, ARCH-004 |
-| 15 | Remove duplicate data acceptance variable, not integrity checks | ARCH-009 |
-| 16 | Dedicated GitHub App for cross-repository PRs | ARCH-003 |
-| 17 | Balanced Trivy gate, including manual builds | ARCH-002 |
-| 18 | Kustomize for workloads, Helm for upstream charts | ARCH-004 |
-| 19 | Explicit ingress and egress permissions | ARCH-007 |
-| 20 | SSH tunnel and private dashboards | ARCH-005 |
-| 21 | Auto-sync, self-heal and prune with deletion safeguards | ARCH-004 |
-| 22 | Workload-specific updates; brief interruptions acceptable | ARCH-009 |
-| 23 | Disposable k3d rehearsal before downtime | ARCH-001, ARCH-011 |
-| 24 | Compose locally, Kubernetes only in production | ARCH-001 |
-| 25 | Trusted `master` builds alone may read private Obiad data | ARCH-002 |
-| 26 | Manual submodule pin, independent data validation | ARCH-009, plan phase 2 |
-| 27 | Immutable homepage content | ARCH-009 |
-| 28 | Migrate the current monitoring stack first | ARCH-010 |
-| 29 | Static infrastructure CI and local runtime tests | ARCH-011 |
-| 30 | Existing VPS and cost envelope | ARCH-001 |
-| 31 | Non-HA; no false redundancy on one host | ARCH-001 |
-| 32 | Manual bootstrap, declarative workload management | ARCH-001, ARCH-004 |
-| 33 | Nine gated phases; defer optional work | [Implementation plan](implementation-plan.md) |
+| 01 | One K3s host | ARCH-001 |
+| 02 | Planned downtime | ARCH-008, phase 7 |
+| 03 | Copy unique state only | ARCH-008 |
+| 04 | Separate databases | ARCH-008 |
+| 05 | One migration copy | ARCH-008 |
+| 06 | Keep Caddy | ARCH-006 |
+| 07 | One GitOps repository | ARCH-004 |
+| 08 | Operator merges digest PRs | ARCH-003 |
+| 09 | Manual test bypass; only `master` promotes | ARCH-002 |
+| 10 | GHCR digests | ARCH-002, ARCH-003 |
+| 11 | Six private packages | ARCH-002 |
+| 12 | Sealed Secrets and encryption at rest | ARCH-005 |
+| 13 | Audit public Git history | ARCH-003, phase 1 |
+| 14 | CI proposes; Argo CD deploys | ARCH-003, ARCH-004 |
+| 15 | Drop duplicate approval, keep integrity checks | ARCH-009 |
+| 16 | Dedicated GitHub App | ARCH-003 |
+| 17 | Scan manual builds too | ARCH-002 |
+| 18 | Kustomize and Helm | ARCH-004 |
+| 19 | Explicit ingress and egress | ARCH-007 |
+| 20 | Private dashboards over SSH | ARCH-005 |
+| 21 | Auto-sync with deletion guards | ARCH-004 |
+| 22 | Per-app rollout policy | ARCH-009 |
+| 23 | Rehearse before downtime | ARCH-001, ARCH-011 |
+| 24 | Local Compose | ARCH-001 |
+| 25 | Restrict private build data to `master` | ARCH-002 |
+| 26 | Manual data pin and independent checks | ARCH-009, phase 2 |
+| 27 | Immutable Homepage content | ARCH-009 |
+| 28 | Keep existing monitoring | ARCH-010 |
+| 29 | Static CI and local runtime checks | ARCH-011 |
+| 30 | Existing VPS budget | ARCH-001 |
+| 31 | No high availability | ARCH-001 |
+| 32 | Manual bootstrap, declarative workloads | ARCH-001, ARCH-004 |
+| 33 | Nine gated phases | [Migration plan][plan] |

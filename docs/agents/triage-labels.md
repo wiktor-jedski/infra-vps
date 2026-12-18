@@ -1,17 +1,15 @@
 # Triage labels
 
-Rules below override skill defaults.
+These rules override skill defaults.
 
-| Label | When to apply | GitHub state |
+| Label | Apply when | GitHub state |
 | --- | --- | --- |
-| `started` | Work has begun. | Open |
-| `solved` | Work is complete. | Closed as completed |
-| `wontfix` | The maintainer declined the work. | Closed as not planned |
+| `started` | Work begins | Open |
+| `solved` | Work ends successfully | Closed as completed |
+| `wontfix` | Maintainer declines | Closed as not planned |
 
-## Before work starts
+Leave new issues open without a state label or `Triage:` line.
 
-Leave the issue open without a state label. Skip any request to add a readiness label or a `Triage:` line. Use comments for questions and handoffs.
+Use comments for questions and handoffs. Skip readiness labels.
 
-## Work and closure
-
-Replace the previous state label on each transition. If state labels conflict, ask the maintainer before changing them.
+Replace the previous state label. Ask the maintainer if labels conflict.

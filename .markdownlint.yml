@@ -1,3 +1,4 @@
 default: true
-# Allow long paragraphs and tables without hard wrapping.
-MD013: false
+MD013:
+  line_length: 80
+  strict: true
