@@ -1,0 +1,11 @@
+[project]
+name = "infra-validator"
+version = "0.1.0"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "pyyaml==6.0.5",
+    "yamllint==1.38.0",
+]
+
+[tool.uv]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
