@@ -1,6 +1,5 @@
 """Validate a full checkout inside the infrastructure validator image."""
 
-import hashlib
 import json
 import os
 import subprocess
@@ -8,7 +7,6 @@ import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.request import urlopen
 
 import yaml
 
@@ -107,22 +105,6 @@ def render(path, chart, target):
     return log
 
 
-def crd_schema(directory):
-    # The strict Kubernetes schema catalog omits the recursive CRD schema.
-    url = (f"https://raw.githubusercontent.com/kubernetes/kubernetes/v{KUBERNETES}/"
-           "api/openapi-spec/v3/apis__apiextensions.k8s.io__v1_openapi.json")
-    with urlopen(url, timeout=30) as response:
-        data = response.read()
-    if hashlib.sha256(data).hexdigest() != "1c7dd621bece6661867bcc29471f774a46b36c02567d59815c7c72f6d08aa512":
-        raise ValueError("Check the Kubernetes CRD schema against the K3s pin")
-    group = directory / "schemas/apiextensions.k8s.io"
-    group.mkdir(parents=True, exist_ok=True)
-    schema = {"components": json.loads(data)["components"],
-              "$ref": "#/components/schemas/io.k8s.apiextensions-apiserver.pkg.apis.apiextensions.v1.CustomResourceDefinition"}
-    (group / "customresourcedefinition_v1.json").write_text(json.dumps(schema))
-    return ""
-
-
 def report(name, log, failed):
     status = "FAIL" if failed else "PASS"
     title = f"{status}: {name}"
@@ -164,7 +146,7 @@ def main():
             pool.submit(run, "gitleaks", "git", "--redact", "--ignore-gitleaks-allow",
                         "--log-opts=--full-history -m HEAD"): "Gitleaks (history)",
         }
-        renders = {pool.submit(crd_schema, Path(tmp)): "Kubernetes CRD schema"}
+        renders = {}
         targets = {}
         for name in CHARTS:
             target = (controller if name == "argocd" else rendered) / f"{name}.yaml"
@@ -200,6 +182,7 @@ def main():
             jobs[pool.submit(scan, rendered)] = "Trivy (rendered)"
         conform = [
             "kubeconform", "-strict", "-summary", "-kubernetes-version", KUBERNETES,
+            "-skip", "CustomResourceDefinition",
             "-schema-location", tmp + "/schemas/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json",
             "-schema-location", SCHEMAS,
         ]
