@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: obiad
+resources:
+  - setup.yaml
+  - api.yaml
+  - web.yaml
+components:
+  - ../../components/postgres
+  - ../../components/ghcr
+  - images
+
+# Use Kustomize's short content hash: the full SHA-256 exceeds the Job label limit.
+# Bump template when changing the immutable setup pod spec between image changes.
+configMapGenerator:
+  - name: obiad-setup
+    literals:
+      - template=1
+replacements:
+  - source:
+      kind: Job
+      name: obiad-setup
+      fieldPath: spec.template.spec.containers.[name=setup].image
+    targets:
+      - select:
+          kind: ConfigMap
+          name: obiad-setup
+        fieldPaths: [data.image]
+        options:
+          create: true
+configurations:
+  - setup-name.yaml

@@ -1,0 +1,28 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    site: jedski-homepage
+
+# Keep the Compose instance labels for existing dashboards.
+scrape_configs:
+  - job_name: homepage-web
+    static_configs:
+      - targets: [homepage-web.homepage.svc.cluster.local:3000]
+        labels:
+          instance: homepage-web:3000
+  - job_name: obiad
+    static_configs:
+      - targets: [obiad-api.obiad.svc.cluster.local:8080]
+        labels:
+          instance: obiad-api:8080
+  - job_name: changes
+    static_configs:
+      - targets: [changes-api.changes.svc.cluster.local:8080]
+        labels:
+          instance: changes-api:8080
+  - job_name: node-exporter
+    static_configs:
+      - targets: [node-exporter.observability.svc.cluster.local:9100]
+        labels:
+          instance: node-exporter:9100

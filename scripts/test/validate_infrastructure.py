@@ -1,5 +1,6 @@
 """Validate a full checkout inside the infrastructure validator image."""
 
+import json
 import os
 import subprocess
 import sys
@@ -9,8 +10,10 @@ from tempfile import TemporaryDirectory
 
 import yaml
 
-# CI baseline until the K3s version is selected. Helm and Kubeconform must agree.
-KUBERNETES = "1.36.8"
+from scripts.charts import CHARTS, fetch
+from scripts.test.validate_deployment import check_deployment
+
+KUBERNETES = Path("bootstrap/k3s/version").read_text().strip().removeprefix("v").split("+")[0]
 SCHEMAS = "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936"
 KUSTOMIZATIONS = {"kustomization.yaml", "kustomization.yml", "Kustomization"}
 
@@ -24,10 +27,10 @@ def run(*command, output=None):
     return result.stderr if output else result.stdout
 
 
-def scan(directory):
+def scan(path, *options):
     # Use the checks bundled with the pinned Trivy release.
     return run("trivy", "config", "--skip-check-update", "--severity", "HIGH,CRITICAL",
-               "--exit-code", "1", directory)
+               "--exit-code", "1", *options, path)
 
 
 def discover():
@@ -65,7 +68,13 @@ def inspect_sources(sources, charts, builds):
 
 
 def render(path, chart, target):
-    if chart:
+    if path in CHARTS:
+        archive = fetch(path, target.parent.parent)
+        command = ["helm", "template", path, archive, "--namespace", path, "--include-crds",
+                   "--kube-version", KUBERNETES, "-f", f"bootstrap/{path}/values.yaml"]
+        if path == "argocd":
+            command.extend(["--set-file", "vpsSyncTemplate=bootstrap/argocd/vps-sync.tpl"])
+    elif chart:
         command = ["helm", "template", path.name, path, "--include-crds", "--kube-version", KUBERNETES]
     else:
         command = ["kustomize", "build", path]
@@ -73,7 +82,24 @@ def render(path, chart, target):
     staging = target.parent.parent / target.name
     with staging.open("wb") as output:
         log = run(*command, output=output)
-    if not any(doc is not None for doc in yaml.safe_load_all(staging.read_bytes())):
+    found = False
+    for doc in yaml.load_all(staging.read_bytes(), Loader=yaml.CSafeLoader):
+        if doc is None:
+            continue
+        found = True
+        if doc["kind"] == "Secret":
+            # Argo initializes its empty Helm-owned Secret on first startup.
+            if (path != "argocd" or doc["metadata"]["name"] != "argocd-secret"
+                    or doc.get("data") or doc.get("stringData")):
+                raise ValueError(f"{path}: rendered a plaintext Secret")
+        if path in CHARTS and doc["kind"] == "CustomResourceDefinition":
+            spec = doc["spec"]
+            directory = staging.parent / "schemas" / spec["group"]
+            directory.mkdir(parents=True, exist_ok=True)
+            for version in spec["versions"]:
+                filename = f'{spec["names"]["kind"].lower()}_{version["name"]}.json'
+                (directory / filename).write_text(json.dumps(version["schema"]["openAPIV3Schema"]))
+    if not found:
         raise ValueError(f"{path}: rendered no resources")
     staging.rename(target)
     return log
@@ -96,7 +122,7 @@ def collect(jobs):
             log = future.result()
         except subprocess.CalledProcessError as error:
             log = f"{error.stdout or error.stderr or ''}\nExit code: {error.returncode}"
-        except (OSError, ValueError, yaml.YAMLError) as error:
+        except (KeyError, OSError, ValueError, yaml.YAMLError) as error:
             log = str(error)
         else:
             report(name, log, False)
@@ -112,6 +138,8 @@ def main():
     with TemporaryDirectory() as tmp, ThreadPoolExecutor(max_workers=workers) as pool:
         rendered = Path(tmp) / "rendered"
         rendered.mkdir()
+        controller = Path(tmp) / "controller"
+        controller.mkdir()
         jobs = {
             pool.submit(scan, "."): "Trivy (sources)",
             pool.submit(run, sys.executable, "-m", "scripts.test.validate_release"): "Release images",
@@ -119,14 +147,21 @@ def main():
                         "--log-opts=--full-history -m HEAD"): "Gitleaks (history)",
         }
         renders = {}
+        targets = {}
+        for name in CHARTS:
+            target = (controller if name == "argocd" else rendered) / f"{name}.yaml"
+            targets[name] = target
+            renders[pool.submit(render, name, True, target)] = f"Helm: {name}"
         # Source checks report conflicts; neither renderer owns those paths.
         for index, path in enumerate(sorted(charts ^ builds)):
             chart = path in charts
-            # Image components are inputs to their parent, not standalone builds.
-            if not chart and len(path.parts) == 3 and path.match("apps/*/images"):
-                continue  # Release images validates every file under this path.
+            # Components are inputs to their parent, not standalone builds.
+            if not chart and (path.match("apps/*/images") or path.parent == Path("components")):
+                continue
             name = "Helm" if chart else "Kustomize"
-            future = pool.submit(render, path, chart, rendered / f"{index}.yaml")
+            target = rendered / f"{index}.yaml"
+            targets[str(path)] = target
+            future = pool.submit(render, path, chart, target)
             renders[future] = f"{name}: {path} -> {index}.yaml"
 
         jobs[pool.submit(run, "gitleaks", "dir", "--redact", "--ignore-gitleaks-allow", ".")] = "Gitleaks (files)"
@@ -138,18 +173,24 @@ def main():
         raw, errors = inspect_sources(sources, charts, builds)
         report("Source checks", "\n".join(errors), bool(errors))
         failures = ["Source checks"] if errors else []
-        failures.extend(collect(renders))
+        render_failures = collect(renders)
+        failures.extend(render_failures)
+        if not render_failures:
+            jobs[pool.submit(check_deployment, targets)] = "Deployment guards"
         outputs = sorted(rendered.glob("*.yaml"))
         if outputs:
             jobs[pool.submit(scan, rendered)] = "Trivy (rendered)"
+        conform = [
+            "kubeconform", "-strict", "-summary", "-kubernetes-version", KUBERNETES,
+            "-skip", "CustomResourceDefinition",
+            "-schema-location", tmp + "/schemas/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json",
+            "-schema-location", SCHEMAS,
+        ]
+        if targets["argocd"].exists():
+            jobs[pool.submit(scan, controller, "--ignore-policy", "scripts/test/argocd.rego")] = "Trivy (Argo CD)"
+            jobs[pool.submit(run, *conform, targets["argocd"])] = "Kubeconform (Argo CD)"
         if raw or outputs:
-            future = pool.submit(
-                run, "kubeconform", "-strict", "-summary", "-reject", "Secret",
-                "-kubernetes-version", KUBERNETES, "-schema-location", SCHEMAS,
-                "-schema-location", "schemas/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json",
-                *raw, *outputs,
-            )
-            jobs[future] = "Kubeconform"
+            jobs[pool.submit(run, *conform, "-reject", "Secret", *raw, *outputs)] = "Kubeconform"
         failures.extend(collect(jobs))
     if failures:
         sys.exit("Failed checks: " + ", ".join(sorted(failures)))

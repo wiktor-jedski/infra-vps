@@ -1,0 +1,54 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: homepage
+  namespace: argocd
+spec:
+  source:
+    path: apps/homepage
+  destination:
+    namespace: homepage
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: obiad
+  namespace: argocd
+spec:
+  source:
+    path: apps/obiad
+  destination:
+    namespace: obiad
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: changes
+  namespace: argocd
+spec:
+  source:
+    path: apps/changes
+  destination:
+    namespace: changes
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: caddy
+  namespace: argocd
+spec:
+  source:
+    path: platform/caddy
+  destination:
+    namespace: edge
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: observability
+  namespace: argocd
+spec:
+  source:
+    path: platform/observability
+  destination:
+    namespace: observability

@@ -1,0 +1,121 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-exporter
+  namespace: observability
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: node-exporter
+  ports:
+    - name: http
+      port: 9100
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-exporter
+  namespace: observability
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: node-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: node-exporter
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: node-exporter
+          image: node-exporter
+          args:
+            - --path.procfs=/host/proc
+            - --collector.disable-defaults
+            - --collector.cpu
+            - --collector.meminfo
+            - --collector.diskstats
+            # statfs needs one path on the root filesystem, not the host tree.
+            - --path.rootfs=/host/root-probe
+            - --collector.filesystem
+            - --collector.filesystem.mount-points-include=^/$
+            # Include overlay roots in the disposable k3d cluster.
+            - --collector.filesystem.fs-types-include=.+
+            - --collector.netdev
+            # Netlink and /proc/self/net would report the pod's network namespace.
+            - --no-collector.netdev.netlink
+          ports:
+            - name: http
+              containerPort: 9100
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          volumeMounts:
+            - name: cpu
+              mountPath: /host/proc/stat
+              readOnly: true
+            - name: memory
+              mountPath: /host/proc/meminfo
+              readOnly: true
+            - name: disks
+              mountPath: /host/proc/diskstats
+              readOnly: true
+            - name: mounts
+              mountPath: /host/proc/1/mountinfo
+              readOnly: true
+            - name: root-probe
+              mountPath: /host/root-probe
+              readOnly: true
+            - name: network
+              mountPath: /host/proc/net
+              readOnly: true
+      # Pin the host network view. The runtime cannot bind its dev file alone.
+      volumes:
+        - name: cpu
+          hostPath:
+            path: /proc/stat
+            type: File
+        - name: memory
+          hostPath:
+            path: /proc/meminfo
+            type: File
+        - name: disks
+          hostPath:
+            path: /proc/diskstats
+            type: File
+        - name: mounts
+          hostPath:
+            path: /proc/1/mountinfo
+            type: File
+        - name: root-probe
+          hostPath:
+            path: /.node-exporter-root
+            type: FileOrCreate
+        - name: network
+          hostPath:
+            path: /proc/1/net
+            type: Directory

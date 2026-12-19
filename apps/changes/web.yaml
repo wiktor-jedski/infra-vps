@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: changes-web
+spec:
+  selector:
+    app.kubernetes.io/name: changes-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: changes-web
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  # Restore hold. Only roll compatible frontend and API releases together.
+  replicas: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: changes-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: changes-web
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: ghcr
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: changes-frontend
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          command: [/bin/sh, /scripts/start-web.sh]
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: startup
+              mountPath: /scripts
+              readOnly: true
+            - name: cache
+              mountPath: /var/cache/nginx
+          readinessProbe:
+            httpGet: &index
+              path: /index.html
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet: *index
+            periodSeconds: 30
+            timeoutSeconds: 2
+          resources:
+            requests:
+              cpu: 10m
+              memory: 20Mi
+            limits:
+              memory: 32Mi
+      volumes:
+        - name: startup
+          configMap:
+            name: changes-web-startup
+        - name: cache
+          emptyDir:
+            sizeLimit: 16Mi

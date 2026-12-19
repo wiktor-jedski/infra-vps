@@ -1,0 +1,103 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: changes-api
+spec:
+  selector:
+    app.kubernetes.io/name: changes-api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: changes-api
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  # Restore hold: lift both Deployments to one in Git only after restoring the pair.
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: changes-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: changes-api
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: ghcr
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: changes-backend
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: AUDIO_DIR
+              value: /var/lib/changes/audio
+            - name: DATABASE_URL
+              value: postgres://changes@postgres.changes.svc.cluster.local:5432/changes?sslmode=disable
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: changes-db
+                  key: PGPASSWORD
+            - name: HTTP_ADDR
+              value: ":8080"
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: changes-providers
+                  key: OPENAI_API_KEY
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: changes-providers
+                  key: GEMINI_API_KEY
+          volumeMounts:
+            # The backend must own and chmod audio/ rather than the PVC root.
+            - name: audio
+              mountPath: /var/lib/changes
+          # /healthz accepts HEAD only. The binary checks for an exact 200.
+          startupProbe:
+            exec: &health
+              command: [/app/changes, -healthcheck]
+            timeoutSeconds: 3
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            exec: *health
+            timeoutSeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            exec: *health
+            timeoutSeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              memory: 768Mi
+      volumes:
+        - name: audio
+          persistentVolumeClaim:
+            claimName: audio

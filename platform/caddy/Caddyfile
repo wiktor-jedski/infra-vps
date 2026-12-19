@@ -1,0 +1,43 @@
+{
+	admin off
+	persist_config off
+	grace_period 20s
+}
+
+jedski.pl {
+	# Express also serves /metrics with a trailing slash.
+	@private path /metrics /metrics/ /grafana /grafana/*
+	route {
+		respond @private 404
+		reverse_proxy homepage-web.homepage.svc.cluster.local:3000
+	}
+}
+
+www.jedski.pl {
+	redir https://jedski.pl{uri} permanent
+}
+
+obiad.jedski.pl {
+	@private path /metrics* /health
+	route {
+		respond @private 404
+		reverse_proxy /api/* obiad-api.obiad.svc.cluster.local:8080
+		reverse_proxy obiad-web.obiad.svc.cluster.local:8080
+	}
+}
+
+www.obiad.jedski.pl {
+	redir https://obiad.jedski.pl{uri} permanent
+}
+
+changes.jedski.pl {
+	@private path /metrics* /healthz
+	route {
+		respond @private 404
+		reverse_proxy changes-web.changes.svc.cluster.local:80
+	}
+}
+
+www.changes.jedski.pl {
+	redir https://changes.jedski.pl{uri} permanent
+}

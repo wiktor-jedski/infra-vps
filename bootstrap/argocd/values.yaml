@@ -1,0 +1,89 @@
+global:
+  domain: localhost
+  networkPolicy:
+    create: false
+configs:
+  cm:
+    resource.respectRBAC: normal
+    application.resourceTrackingMethod: annotation
+  params:
+    controller.status.processors: "5"
+    controller.operation.processors: "2"
+    reposerver.parallelism.limit: "2"
+dex:
+  enabled: false
+notifications:
+  enabled: false
+applicationSet:
+  replicas: 0
+redis-ha:
+  enabled: false
+redis:
+  networkPolicy:
+    create: true
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 128Mi}
+redisSecretInit:
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 128Mi}
+repoServer:
+  networkPolicy:
+    create: true
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 512Mi}
+server:
+  service:
+    type: ClusterIP
+  resources:
+    requests: {cpu: 25m, memory: 96Mi}
+    limits: {memory: 256Mi}
+  clusterRoleRules:
+    enabled: true
+    rules:
+      - apiGroups: [""]
+        resources: [pods, pods/log, events]
+        verbs: [get, list]
+      - apiGroups: [""]
+        resources: [events]
+        verbs: [create]
+controller:
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 768Mi}
+  clusterRoleRules:
+    enabled: true
+    rules:
+      - apiGroups: [""]
+        resources: [namespaces]
+        verbs: [get, list, watch, create, update, patch, delete]
+      - apiGroups: [storage.k8s.io]
+        resources: [storageclasses]
+        verbs: [get, list, watch, create, update, patch, delete]
+      - apiGroups: ["", apps, batch, networking.k8s.io, bitnami.com, argoproj.io]
+        resources:
+          - pods
+          - replicasets
+          - services
+          - configmaps
+          - persistentvolumeclaims
+          - deployments
+          - daemonsets
+          - statefulsets
+          - jobs
+          - networkpolicies
+          - sealedsecrets
+          - applications
+        verbs: [get, list, watch]
+extraObjects:
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: default-deny
+      namespace: argocd
+    spec:
+      podSelector: {}
+      policyTypes: [Ingress]
+  - '{{ tpl (required "Supply vpsSyncTemplate with --set-file" .Values.vpsSyncTemplate) . }}'

@@ -1,0 +1,8 @@
+disable: [traefik]
+secrets-encryption: true
+disable-network-policy: false
+kubelet-arg:
+  - container-log-max-size=10Mi
+  - container-log-max-files=3
+  - image-gc-high-threshold=80
+  - image-gc-low-threshold=70
