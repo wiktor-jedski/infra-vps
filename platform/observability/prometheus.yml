@@ -4,78 +4,25 @@ global:
   external_labels:
     site: jedski-homepage
 
-# Each metadata.name selector is required by the corresponding resourceNames RBAC rule.
-# Scrape the Service DNS address but keep the Compose instance label for dashboards.
+# Keep the Compose instance labels for existing dashboards.
 scrape_configs:
   - job_name: homepage-web
-    kubernetes_sd_configs:
-      - role: service
-        # The default single-node K3s gateway is stable across host IP changes.
-        api_server: &api https://10.42.0.1:6443
-        tls_config: &tls
-          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-          server_name: kubernetes.default.svc
-        authorization: &auth
-          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-        namespaces:
-          names: [homepage]
-        selectors:
-          - role: service
-            field: metadata.name=homepage-web
-    relabel_configs:
-      - source_labels: [__meta_kubernetes_service_port_number]
-        regex: '3000'
-        action: keep
-      - target_label: instance
-        replacement: homepage-web:3000
+    static_configs:
+      - targets: [homepage-web.homepage.svc.cluster.local:3000]
+        labels:
+          instance: homepage-web:3000
   - job_name: obiad
-    kubernetes_sd_configs:
-      - role: service
-        api_server: *api
-        tls_config: *tls
-        authorization: *auth
-        namespaces:
-          names: [obiad]
-        selectors:
-          - role: service
-            field: metadata.name=obiad-api
-    relabel_configs:
-      - source_labels: [__meta_kubernetes_service_port_number]
-        regex: '8080'
-        action: keep
-      - target_label: instance
-        replacement: obiad-api:8080
+    static_configs:
+      - targets: [obiad-api.obiad.svc.cluster.local:8080]
+        labels:
+          instance: obiad-api:8080
   - job_name: changes
-    kubernetes_sd_configs:
-      - role: service
-        api_server: *api
-        tls_config: *tls
-        authorization: *auth
-        namespaces:
-          names: [changes]
-        selectors:
-          - role: service
-            field: metadata.name=changes-api
-    relabel_configs:
-      - source_labels: [__meta_kubernetes_service_port_number]
-        regex: '8080'
-        action: keep
-      - target_label: instance
-        replacement: changes-api:8080
+    static_configs:
+      - targets: [changes-api.changes.svc.cluster.local:8080]
+        labels:
+          instance: changes-api:8080
   - job_name: node-exporter
-    kubernetes_sd_configs:
-      - role: service
-        api_server: *api
-        tls_config: *tls
-        authorization: *auth
-        namespaces:
-          names: [observability]
-        selectors:
-          - role: service
-            field: metadata.name=node-exporter
-    relabel_configs:
-      - source_labels: [__meta_kubernetes_service_port_number]
-        regex: '9100'
-        action: keep
-      - target_label: instance
-        replacement: node-exporter:9100
+    static_configs:
+      - targets: [node-exporter.observability.svc.cluster.local:9100]
+        labels:
+          instance: node-exporter:9100

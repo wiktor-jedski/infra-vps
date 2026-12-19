@@ -71,13 +71,6 @@ spec:
         - protocol: TCP
           port: 9090
   egress:
-    # Single-node K3s: pin the API to the cni0 gateway, not a post-DNAT node address.
-    - to:
-        - ipBlock:
-            cidr: 10.42.0.1/32
-      ports:
-        - protocol: TCP
-          port: 6443
     - to:
         - namespaceSelector:
             matchLabels:

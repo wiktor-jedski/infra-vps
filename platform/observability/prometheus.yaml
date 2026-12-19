@@ -43,9 +43,7 @@ spec:
       labels:
         app.kubernetes.io/name: prometheus
     spec:
-      serviceAccountName: prometheus
-      # In-cluster Service discovery is the only API client in this stack.
-      automountServiceAccountToken: true
+      automountServiceAccountToken: false
       enableServiceLinks: false
       securityContext:
         runAsNonRoot: true

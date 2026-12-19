@@ -62,13 +62,12 @@ controller:
       - apiGroups: [storage.k8s.io]
         resources: [storageclasses]
         verbs: [get, list, watch, create, update, patch, delete]
-      - apiGroups: ["", apps, batch, networking.k8s.io, bitnami.com, rbac.authorization.k8s.io, argoproj.io]
+      - apiGroups: ["", apps, batch, networking.k8s.io, bitnami.com, argoproj.io]
         resources:
           - pods
           - replicasets
           - services
           - configmaps
-          - serviceaccounts
           - persistentvolumeclaims
           - deployments
           - daemonsets
@@ -76,8 +75,6 @@ controller:
           - jobs
           - networkpolicies
           - sealedsecrets
-          - roles
-          - rolebindings
           - applications
         verbs: [get, list, watch]
 extraObjects:

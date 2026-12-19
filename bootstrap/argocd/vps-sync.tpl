@@ -8,7 +8,7 @@ metadata:
   namespace: {{ $ns }}
 rules:
   - apiGroups: [""]
-    resources: [services, configmaps, serviceaccounts, persistentvolumeclaims]
+    resources: [services, configmaps, persistentvolumeclaims]
     verbs: &write [create, update, patch, delete]
   - apiGroups: [apps]
     resources: [deployments, daemonsets, statefulsets]
@@ -21,9 +21,6 @@ rules:
     verbs: *write
   - apiGroups: [bitnami.com]
     resources: [sealedsecrets]
-    verbs: *write
-  - apiGroups: [rbac.authorization.k8s.io]
-    resources: [roles, rolebindings]
     verbs: *write
   - apiGroups: [""]
     resources: [events]
