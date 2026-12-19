@@ -1,8 +1,11 @@
 name: Verify private images
 description: Check package visibility and pull a complete release by digest.
 inputs:
+  username:
+    description: GitHub account for registry login
+    default: ${{ github.actor }}
   token:
-    description: Read-only workflow package token
+    description: Read-only package token
     required: true
   refs:
     description: Space-separated GHCR digest references from the release job
@@ -14,6 +17,7 @@ runs:
       shell: bash
       working-directory: ${{ runner.temp }}
       env:
+        PACKAGE_USER: ${{ inputs.username }}
         PACKAGE_TOKEN: ${{ inputs.token }}
         RELEASE_REFS: ${{ inputs.refs }}
       run: python3 -I "$GITHUB_ACTION_PATH/../release.py" pull

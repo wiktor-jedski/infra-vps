@@ -1,8 +1,11 @@
 name: Scan application images
 description: Check the entire local release before pushing any image to GHCR.
 inputs:
+  username:
+    description: GitHub account for registry login
+    default: ${{ github.actor }}
   token:
-    description: Workflow package token for master releases only
+    description: Package write token for master releases only
     required: false
   data-revision:
     description: Verified Obiad catalog commit for master releases
@@ -27,6 +30,7 @@ runs:
       shell: bash
       working-directory: ${{ runner.temp }}
       env:
+        PACKAGE_USER: ${{ inputs.username }}
         PACKAGE_TOKEN: ${{ inputs.token }}
         DATA_REVISION: ${{ inputs.data-revision }}
       run: python3 -I "$GITHUB_ACTION_PATH/../release.py" images
