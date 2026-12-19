@@ -1,3 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: obiad-web
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  selector:
+    app.kubernetes.io/name: obiad-web
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -59,17 +73,3 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 8Mi
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: obiad-web
-  annotations:
-    argocd.argoproj.io/sync-wave: "2"
-spec:
-  selector:
-    app.kubernetes.io/name: obiad-web
-  ports:
-    - name: http
-      port: 8080
-      targetPort: http
