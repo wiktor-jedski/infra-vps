@@ -114,6 +114,7 @@ def main():
         rendered.mkdir()
         jobs = {
             pool.submit(scan, "."): "Trivy (sources)",
+            pool.submit(run, "python", ".github/actions/promote.py", "check"): "Release images",
             pool.submit(run, "gitleaks", "git", "--redact", "--ignore-gitleaks-allow",
                         "--log-opts=--full-history -m HEAD"): "Gitleaks (history)",
         }
@@ -121,6 +122,9 @@ def main():
         # Source checks report conflicts; neither renderer owns those paths.
         for index, path in enumerate(sorted(charts ^ builds)):
             chart = path in charts
+            # Image components are inputs to their parent, not standalone builds.
+            if not chart and len(path.parts) == 3 and path.match("apps/*/images"):
+                continue  # Release images validates every file under this path.
             name = "Helm" if chart else "Kustomize"
             future = pool.submit(render, path, chart, rendered / f"{index}.yaml")
             renders[future] = f"{name}: {path} -> {index}.yaml"

@@ -1,0 +1,64 @@
+name: Propose release
+
+'on':
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Application
+        type: choice
+        options: [homepage, obiad, changes]
+        required: true
+      run:
+        description: Verified application run ID
+        type: string
+        required: true
+  schedule:
+    - cron: '17,47 * * * *'
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  promote:
+    if: >-
+      github.repository == 'wiktor-jedski/infra-vps' && github.ref == 'refs/heads/master' &&
+      (github.event_name == 'workflow_dispatch' || vars.PROMOTION_SINCE != '')
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ inputs.app && fromJSON(format('["{0}"]', inputs.app)) || fromJSON('["homepage","obiad","changes"]') }}
+    concurrency: release-${{ matrix.app }}
+    environment: promotion
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check source workflow, tests, final scan and private pulls
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.SOURCE_RUNS_TOKEN }}
+          PUBLIC_TOKEN: ${{ github.token }}
+          APP: ${{ matrix.app }}
+          SOURCE_RUN: ${{ inputs.run }}
+          SINCE: ${{ vars.PROMOTION_SINCE }}
+        run: python3 .github/actions/promote.py select
+      - name: Issue a short-lived token for infra-vps only
+        if: steps.release.outputs.proposal != ''
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
+        with:
+          client-id: ${{ vars.PROMOTION_CLIENT_ID }}
+          private-key: ${{ secrets.PROMOTION_PRIVATE_KEY }}
+          owner: wiktor-jedski
+          repositories: infra-vps
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Open a single application PR
+        if: steps.release.outputs.proposal != ''
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PROPOSAL: ${{ steps.release.outputs.proposal }}
+        run: python3 .github/actions/promote.py propose

@@ -11,6 +11,10 @@ fi
 
 # A submodule stores its Git history outside the working tree.
 mounts=(-v "$PWD:$PWD:ro")
+if [[ ${GITHUB_EVENT_NAME:-} == pull_request ]]; then
+    mounts+=(-v "$GITHUB_EVENT_PATH:/tmp/event.json:ro"
+             --env GITHUB_EVENT_NAME --env GITHUB_EVENT_PATH=/tmp/event.json)
+fi
 if [[ -f .git ]]; then
     git_dir=$(git rev-parse --absolute-git-dir)
     mounts+=(-v "$git_dir:$git_dir:ro")
