@@ -43,6 +43,12 @@ spec:
             - --collector.cpu
             - --collector.meminfo
             - --collector.diskstats
+            # statfs needs one path on the root filesystem, not the host tree.
+            - --path.rootfs=/host/root-probe
+            - --collector.filesystem
+            - --collector.filesystem.mount-points-include=^/$
+            # Include overlay roots in the disposable k3d cluster.
+            - --collector.filesystem.fs-types-include=.+
             - --collector.netdev
             # Netlink and /proc/self/net would report the pod's network namespace.
             - --no-collector.netdev.netlink
@@ -78,6 +84,12 @@ spec:
             - name: disks
               mountPath: /host/proc/diskstats
               readOnly: true
+            - name: mounts
+              mountPath: /host/proc/1/mountinfo
+              readOnly: true
+            - name: root-probe
+              mountPath: /host/root-probe
+              readOnly: true
             - name: network
               mountPath: /host/proc/net
               readOnly: true
@@ -95,6 +107,14 @@ spec:
           hostPath:
             path: /proc/diskstats
             type: File
+        - name: mounts
+          hostPath:
+            path: /proc/1/mountinfo
+            type: File
+        - name: root-probe
+          hostPath:
+            path: /.node-exporter-root
+            type: FileOrCreate
         - name: network
           hostPath:
             path: /proc/1/net
