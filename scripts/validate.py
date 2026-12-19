@@ -114,7 +114,7 @@ def main():
         rendered.mkdir()
         jobs = {
             pool.submit(scan, "."): "Trivy (sources)",
-            pool.submit(run, "python", ".github/actions/validate_release.py"): "Release images",
+            pool.submit(run, "python", "scripts/validate_release.py"): "Release images",
             pool.submit(run, "gitleaks", "git", "--redact", "--ignore-gitleaks-allow",
                         "--log-opts=--full-history -m HEAD"): "Gitleaks (history)",
         }

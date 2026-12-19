@@ -23,7 +23,7 @@ runs:
       env:
         RELEASE_REFS: ${{ inputs.refs }}
         DATA_REVISION: ${{ inputs.data-revision }}
-      run: python3 -Es "$GITHUB_ACTION_PATH/../promote.py" prepare
+      run: python3 -Es "$GITHUB_ACTION_PATH/../../../scripts/promote.py" prepare
     - name: Issue a temporary token for infra-vps only
       id: app
       uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
@@ -40,4 +40,4 @@ runs:
       env:
         GH_TOKEN: ${{ steps.app.outputs.token }}
         PROPOSAL: ${{ steps.release.outputs.proposal }}
-      run: python3 -Es "$GITHUB_ACTION_PATH/../promote.py" propose
+      run: python3 -Es "$GITHUB_ACTION_PATH/../../../scripts/promote.py" propose

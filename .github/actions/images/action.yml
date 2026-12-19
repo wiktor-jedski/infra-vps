@@ -33,4 +33,4 @@ runs:
         PACKAGE_USER: ${{ inputs.username }}
         PACKAGE_TOKEN: ${{ inputs.token }}
         DATA_REVISION: ${{ inputs.data-revision }}
-      run: python3 -Es "$GITHUB_ACTION_PATH/../release.py" images
+      run: python3 -Es "$GITHUB_ACTION_PATH/../../../scripts/release.py" images
