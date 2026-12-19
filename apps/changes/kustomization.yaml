@@ -9,3 +9,9 @@ components:
   - ../../components/postgres
   - ../../components/ghcr
   - images
+configMapGenerator:
+  - name: changes-preflight
+    files:
+      - verify-audio-pair.sh
+    options:
+      immutable: true
