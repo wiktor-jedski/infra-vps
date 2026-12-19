@@ -95,6 +95,8 @@ def publish(images, source, mode, revision):
 
 
 def release_mode(event, ref):
+    if event == "pull_request":
+        return None
     if event == "workflow_dispatch":
         return "Manual: tests bypassed" if ref == "refs/heads/master" else None
     if event == "push" and ref == "refs/heads/master":
