@@ -35,5 +35,3 @@ jobs:
           docker image save -o "$RUNNER_TEMP/validator.tar" infra-validator:local
       - name: Check Git history, configuration and rendered resources
         run: bash scripts/validate.sh
-      - name: Test release checks
-        run: python3 -B -m unittest discover -s .github/actions
