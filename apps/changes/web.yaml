@@ -46,32 +46,14 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
-          # Keep the image's cache, streaming, header and SPA rules. Adapt its
-          # Compose listener and upstream without modifying the read-only image.
-          command:
-            - /bin/sh
-            - -ec
-            - |
-              cd /var/cache/nginx
-              sed -e 's/listen 80;/listen 8080;/' \
-                  -e 's|http://backend:8080|http://changes-api.changes.svc.cluster.local:8080|' \
-                  /etc/nginx/conf.d/default.conf > server.conf
-              grep -Fq 'proxy_pass http://changes-api.changes.svc.cluster.local:8080;' server.conf
-              cat > nginx.conf <<'EOF'
-              pid /var/cache/nginx/nginx.pid;
-              events {}
-              http {
-                  include /etc/nginx/mime.types;
-                  default_type application/octet-stream;
-                  sendfile on;
-                  include /var/cache/nginx/server.conf;
-              }
-              EOF
-              exec nginx -c /var/cache/nginx/nginx.conf -g 'daemon off;'
+          command: [/bin/sh, /scripts/start-web.sh]
           ports:
             - name: http
               containerPort: 8080
           volumeMounts:
+            - name: startup
+              mountPath: /scripts
+              readOnly: true
             - name: cache
               mountPath: /var/cache/nginx
           readinessProbe:
@@ -91,6 +73,9 @@ spec:
             limits:
               memory: 32Mi
       volumes:
+        - name: startup
+          configMap:
+            name: changes-web-startup
         - name: cache
           emptyDir:
             sizeLimit: 16Mi

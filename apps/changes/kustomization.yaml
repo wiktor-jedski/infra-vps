@@ -9,9 +9,13 @@ components:
   - ../../components/postgres
   - ../../components/ghcr
   - images
+generatorOptions:
+  immutable: true
 configMapGenerator:
   - name: changes-preflight
     files:
       - verify-audio-pair.sh
-    options:
-      immutable: true
+  - name: changes-web-startup
+    files:
+      - start-web.sh
+      - nginx.conf
