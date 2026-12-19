@@ -10,5 +10,8 @@ resources:
   - network/edge.yaml
 patches:
   - target:
+      kind: Namespace
+    path: namespace.patch.yaml
+  - target:
       kind: Application
     path: child-application.patch.yaml

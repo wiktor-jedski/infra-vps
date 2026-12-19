@@ -2,38 +2,23 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: homepage
-  annotations:
-    argocd.argoproj.io/sync-wave: "-20"
-    argocd.argoproj.io/sync-options: Prune=confirm,Delete=confirm
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: obiad
-  annotations:
-    argocd.argoproj.io/sync-wave: "-20"
-    argocd.argoproj.io/sync-options: Prune=confirm,Delete=confirm
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: changes
-  annotations:
-    argocd.argoproj.io/sync-wave: "-20"
-    argocd.argoproj.io/sync-options: Prune=confirm,Delete=confirm
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: edge
-  annotations:
-    argocd.argoproj.io/sync-wave: "-20"
-    argocd.argoproj.io/sync-options: Prune=confirm,Delete=confirm
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: observability
-  annotations:
-    argocd.argoproj.io/sync-wave: "-20"
-    argocd.argoproj.io/sync-options: Prune=confirm,Delete=confirm
