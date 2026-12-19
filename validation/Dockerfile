@@ -29,4 +29,4 @@ RUN apt-get update && apt-get install -y --no-install-recommends git ca-certific
 COPY --from=tools /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH" HOME=/tmp
 USER 65532:65532
-CMD ["python", "scripts/validate.py"]
+CMD ["python", "-m", "scripts.test.validate_infrastructure"]

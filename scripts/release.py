@@ -9,13 +9,7 @@ from tempfile import TemporaryDirectory
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-PACKAGES = {
-    "wiktor-jedski/homepage": ("homepage",),
-    "wiktor-jedski/obiad": ("obiad-frontend", "obiad-backend", "obiad-setup"),
-    "wiktor-jedski/changes": ("changes-frontend", "changes-backend"),
-}
-REGISTRY = "ghcr.io/wiktor-jedski/"
-DIGEST = r"sha256:[0-9a-f]{64}"
+from release_spec import DIGEST, PACKAGES, REGISTRY, release_mode, validate_refs
 
 
 def output(*args):
@@ -67,12 +61,6 @@ def check_private(package, token):
         sys.exit(f"Not a private package: {package}")
 
 
-def validate_refs(packages, refs):
-    for package, ref in zip(packages, refs, strict=True):
-        if not re.fullmatch(re.escape(REGISTRY + package) + "@" + DIGEST, ref):
-            sys.exit(f"Expected a digest for {package}")
-
-
 def publish(images, source, mode, revision):
     refs = []
     for package, image in images.items():
@@ -92,16 +80,6 @@ def publish(images, source, mode, revision):
             print(f"\n`{ref}`", file=summary)
     with open(os.environ["GITHUB_OUTPUT"], "a") as outputs:
         print("refs=" + " ".join(refs), file=outputs)
-
-
-def release_mode(event, ref):
-    if event == "pull_request":
-        return None
-    if event == "workflow_dispatch":
-        return "Manual: tests bypassed" if ref == "refs/heads/master" else None
-    if event == "push" and ref == "refs/heads/master":
-        return "Push: tests passed"
-    sys.exit("Unexpected build trigger")
 
 
 def main(command):
