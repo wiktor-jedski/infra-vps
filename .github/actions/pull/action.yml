@@ -20,4 +20,4 @@ runs:
         PACKAGE_USER: ${{ inputs.username }}
         PACKAGE_TOKEN: ${{ inputs.token }}
         RELEASE_REFS: ${{ inputs.refs }}
-      run: python3 -I "$GITHUB_ACTION_PATH/../release.py" pull
+      run: python3 -Es "$GITHUB_ACTION_PATH/../release.py" pull
