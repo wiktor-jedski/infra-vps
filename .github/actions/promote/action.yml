@@ -1,0 +1,43 @@
+name: Propose a verified release
+description: Open an infrastructure PR from one successful master release.
+inputs:
+  refs:
+    description: Complete GHCR references passed to registry verification
+    required: true
+  data-revision:
+    description: Verified Obiad catalog commit
+    required: false
+  client-id:
+    description: Release GitHub App client ID
+    required: true
+  private-key:
+    description: Release GitHub App private key
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Validate release scope and prepare the image component
+      id: release
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        RELEASE_REFS: ${{ inputs.refs }}
+        DATA_REVISION: ${{ inputs.data-revision }}
+      run: python3 -Es "$GITHUB_ACTION_PATH/../promote.py" prepare
+    - name: Issue a temporary token for infra-vps only
+      id: app
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
+      with:
+        client-id: ${{ inputs.client-id }}
+        private-key: ${{ inputs.private-key }}
+        owner: wiktor-jedski
+        repositories: infra-vps
+        permission-contents: write
+        permission-pull-requests: write
+    - name: Propose the complete release
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        GH_TOKEN: ${{ steps.app.outputs.token }}
+        PROPOSAL: ${{ steps.release.outputs.proposal }}
+      run: python3 -Es "$GITHUB_ACTION_PATH/../promote.py" propose
