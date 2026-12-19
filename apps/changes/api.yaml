@@ -76,8 +76,6 @@ spec:
             # The backend must own and chmod audio/ rather than the PVC root.
             - name: audio
               mountPath: /var/lib/changes
-            - name: scratch
-              mountPath: /tmp
           # /healthz accepts HEAD only. The binary checks for an exact 200.
           startupProbe:
             exec: &health
@@ -103,6 +101,3 @@ spec:
         - name: audio
           persistentVolumeClaim:
             claimName: audio
-        - name: scratch
-          emptyDir:
-            sizeLimit: 64Mi
