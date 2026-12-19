@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: edge
+resources:
+  - acme.yaml
+  - deployment.yaml
+  - service.yaml
+configMapGenerator:
+  - name: caddy
+    files:
+      - Caddyfile
+    options:
+      immutable: true

@@ -1,0 +1,61 @@
+fullnameOverride: sealed-secrets
+serviceAccount:
+  name: sealed-secrets
+additionalNamespaces: &targets [homepage, obiad, changes, observability]
+rbac:
+  clusterRole: false
+  namespacedRoles: true
+resources:
+  requests: {cpu: 10m, memory: 48Mi}
+  limits: {memory: 192Mi}
+# The controller checks each target and watches its own namespace too.
+extraDeploy:
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata:
+      name: sealed-secrets-targets
+    rules:
+      - apiGroups: [""]
+        resources: [namespaces]
+        resourceNames: *targets
+        verbs: [get]
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRoleBinding
+    metadata:
+      name: sealed-secrets-targets
+    roleRef:
+      apiGroup: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: sealed-secrets-targets
+    subjects: &controller
+      - kind: ServiceAccount
+        name: sealed-secrets
+        namespace: sealed-secrets
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: Role
+    metadata:
+      name: sealed-secrets-watch
+      namespace: sealed-secrets
+    rules:
+      - apiGroups: [""]
+        resources: [secrets]
+        verbs: [get, watch]
+      - apiGroups: [bitnami.com]
+        resources: [sealedsecrets]
+        verbs: [get, list, watch]
+      - apiGroups: [bitnami.com]
+        resources: [sealedsecrets/status]
+        verbs: [update]
+      - apiGroups: [""]
+        resources: [events]
+        verbs: [create, patch]
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: RoleBinding
+    metadata:
+      name: sealed-secrets-watch
+      namespace: sealed-secrets
+    roleRef:
+      apiGroup: rbac.authorization.k8s.io
+      kind: Role
+      name: sealed-secrets-watch
+    subjects: *controller

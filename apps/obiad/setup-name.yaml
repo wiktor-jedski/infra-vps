@@ -1,0 +1,8 @@
+nameReference:
+  - kind: ConfigMap
+    version: v1
+    fieldSpecs:
+      - group: batch
+        version: v1
+        kind: Job
+        path: metadata/name

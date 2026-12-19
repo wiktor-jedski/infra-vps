@@ -1,0 +1,153 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: changes-api
+spec:
+  selector:
+    app.kubernetes.io/name: changes-api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: changes-api
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  # Restore hold: lift both Deployments to one in Git only after restoring the pair.
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: changes-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: changes-api
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: ghcr
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # The app can initialize an empty pair. Never let a restore do that.
+        - name: verify-audio-pair
+          image: postgres:17-alpine@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73
+          securityContext: &restricted
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          env:
+            - &audio-dir
+              name: AUDIO_DIR
+              value: /var/lib/changes/audio
+            - &database-url
+              name: DATABASE_URL
+              value: postgres://changes@postgres.changes.svc.cluster.local:5432/changes?sslmode=disable
+            - &database-password
+              name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: changes-db
+                  key: PGPASSWORD
+            - name: PGCONNECT_TIMEOUT
+              value: "5"
+            - name: PGOPTIONS
+              value: -c default_transaction_read_only=on -c statement_timeout=10000
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              if [ -L "$AUDIO_DIR" ] || [ "$(stat -c %u "$AUDIO_DIR")" != "$(id -u)" ]; then
+                echo 'Restore the audio directory with the backend UID.' >&2
+                exit 1
+              fi
+              cd "$AUDIO_DIR"
+              if [ -L .identity ] || [ ! -f .identity ] || [ "$(wc -c < .identity)" != 36 ]; then
+                echo 'Missing or invalid audio identity.' >&2
+                exit 1
+              fi
+              volume=$(psql -XAtqw -v ON_ERROR_STOP=1 -d "$DATABASE_URL" \
+                -c 'SELECT volume_id::text FROM recording_storage WHERE singleton')
+              if ! printf '%s' "$volume" | cmp -s - .identity; then
+                echo 'Restored database and audio identities do not match.' >&2
+                exit 1
+              fi
+          volumeMounts:
+            - name: audio
+              mountPath: /var/lib/changes
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+      containers:
+        - name: api
+          image: ghcr.io/wiktor-jedski/changes-backend
+          securityContext: *restricted
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - *audio-dir
+            - *database-url
+            - *database-password
+            - name: HTTP_ADDR
+              value: ":8080"
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: changes-providers
+                  key: OPENAI_API_KEY
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: changes-providers
+                  key: GEMINI_API_KEY
+          volumeMounts:
+            # The backend must own and chmod audio/ rather than the PVC root.
+            - name: audio
+              mountPath: /var/lib/changes
+            - name: scratch
+              mountPath: /tmp
+          # /healthz accepts HEAD only. The binary checks for an exact 200.
+          startupProbe:
+            exec: &health
+              command: [/app/changes, -healthcheck]
+            timeoutSeconds: 3
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            exec: *health
+            timeoutSeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            exec: *health
+            timeoutSeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              memory: 768Mi
+      volumes:
+        - name: audio
+          persistentVolumeClaim:
+            claimName: audio
+        - name: scratch
+          emptyDir:
+            sizeLimit: 64Mi

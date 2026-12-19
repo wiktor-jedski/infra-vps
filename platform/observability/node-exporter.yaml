@@ -1,0 +1,101 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-exporter
+  namespace: observability
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: node-exporter
+  ports:
+    - name: http
+      port: 9100
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-exporter
+  namespace: observability
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: node-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: node-exporter
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: node-exporter
+          image: prom/node-exporter:v1.11.1@sha256:e9cff4fc67b1818f8c97adb115b9f12c9a54b533de86765d4a0effc01b357205
+          args:
+            - --path.procfs=/host/proc
+            - --collector.disable-defaults
+            - --collector.cpu
+            - --collector.meminfo
+            - --collector.diskstats
+            - --collector.netdev
+            # Netlink and /proc/self/net would report the pod's network namespace.
+            - --no-collector.netdev.netlink
+          ports:
+            - name: http
+              containerPort: 9100
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+          volumeMounts:
+            - name: cpu
+              mountPath: /host/proc/stat
+              readOnly: true
+            - name: memory
+              mountPath: /host/proc/meminfo
+              readOnly: true
+            - name: disks
+              mountPath: /host/proc/diskstats
+              readOnly: true
+            - name: network
+              mountPath: /host/proc/net
+              readOnly: true
+      # Expose only kernel counters, not the host root, process tree, or host namespaces.
+      volumes:
+        - name: cpu
+          hostPath:
+            path: /proc/stat
+            type: File
+        - name: memory
+          hostPath:
+            path: /proc/meminfo
+            type: File
+        - name: disks
+          hostPath:
+            path: /proc/diskstats
+            type: File
+        - name: network
+          hostPath:
+            path: /proc/1/net
+            type: Directory

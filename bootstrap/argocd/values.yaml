@@ -1,0 +1,137 @@
+global:
+  domain: localhost
+  networkPolicy:
+    create: false
+configs:
+  cm:
+    resource.respectRBAC: normal
+    application.resourceTrackingMethod: annotation
+  params:
+    controller.status.processors: "5"
+    controller.operation.processors: "2"
+    reposerver.parallelism.limit: "2"
+dex:
+  enabled: false
+notifications:
+  enabled: false
+applicationSet:
+  replicas: 0
+redis-ha:
+  enabled: false
+redis:
+  networkPolicy:
+    create: true
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 128Mi}
+redisSecretInit:
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 128Mi}
+repoServer:
+  networkPolicy:
+    create: true
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 512Mi}
+server:
+  service:
+    type: ClusterIP
+  resources:
+    requests: {cpu: 25m, memory: 96Mi}
+    limits: {memory: 256Mi}
+  clusterRoleRules:
+    enabled: true
+    rules:
+      - apiGroups: [""]
+        resources: [pods, pods/log, events]
+        verbs: [get, list]
+      - apiGroups: [""]
+        resources: [events]
+        verbs: [create]
+controller:
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 768Mi}
+  clusterRoleRules:
+    enabled: true
+    rules:
+      - apiGroups: [""]
+        resources: [namespaces]
+        verbs: [get, list, watch, create, update, patch, delete]
+      - apiGroups: [storage.k8s.io]
+        resources: [storageclasses]
+        verbs: [get, list, watch, create, update, patch, delete]
+      - apiGroups: ["", apps, batch, networking.k8s.io, bitnami.com, rbac.authorization.k8s.io, argoproj.io]
+        resources:
+          - pods
+          - replicasets
+          - services
+          - configmaps
+          - serviceaccounts
+          - persistentvolumeclaims
+          - deployments
+          - daemonsets
+          - statefulsets
+          - jobs
+          - networkpolicies
+          - sealedsecrets
+          - roles
+          - rolebindings
+          - applications
+        verbs: [get, list, watch]
+extraObjects:
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: default-deny
+      namespace: argocd
+    spec:
+      podSelector: {}
+      policyTypes: [Ingress]
+  # Helm grants writes only where the root deploys workloads.
+  - |
+    {{ range $ns := list "homepage" "obiad" "changes" "edge" "observability" }}
+    ---
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: Role
+    metadata:
+      name: vps-sync
+      namespace: {{ $ns }}
+    rules:
+      - apiGroups: [""]
+        resources: [services, configmaps, serviceaccounts, persistentvolumeclaims]
+        verbs: &write [create, update, patch, delete]
+      - apiGroups: [apps]
+        resources: [deployments, daemonsets, statefulsets]
+        verbs: *write
+      - apiGroups: [batch]
+        resources: [jobs]
+        verbs: *write
+      - apiGroups: [networking.k8s.io]
+        resources: [networkpolicies]
+        verbs: *write
+      - apiGroups: [bitnami.com]
+        resources: [sealedsecrets]
+        verbs: *write
+      - apiGroups: [rbac.authorization.k8s.io]
+        resources: [roles, rolebindings]
+        verbs: *write
+      - apiGroups: [""]
+        resources: [events]
+        verbs: [create, list, patch]
+    ---
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: RoleBinding
+    metadata:
+      name: vps-sync
+      namespace: {{ $ns }}
+    subjects:
+      - kind: ServiceAccount
+        name: argocd-application-controller
+        namespace: argocd
+    roleRef:
+      apiGroup: rbac.authorization.k8s.io
+      kind: Role
+      name: vps-sync
+    {{ end }}

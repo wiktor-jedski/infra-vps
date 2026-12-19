@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: changes
+resources:
+  - audio.yaml
+  - api.yaml
+  - web.yaml
+components:
+  - ../../components/postgres
+  - images
