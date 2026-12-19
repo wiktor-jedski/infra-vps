@@ -57,7 +57,7 @@ spec:
           resources:
             requests:
               cpu: 10m
-              memory: 16Mi
+              memory: 32Mi
             limits:
               memory: 64Mi
           readinessProbe:
@@ -81,7 +81,7 @@ spec:
             - name: network
               mountPath: /host/proc/net
               readOnly: true
-      # Expose only kernel counters, not the host root, process tree, or host namespaces.
+      # Pin the host network view. The runtime cannot bind its dev file alone.
       volumes:
         - name: cpu
           hostPath:
