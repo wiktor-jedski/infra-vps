@@ -74,6 +74,8 @@ def render(path, chart, target):
         archive = fetch(path, target.parent.parent)
         command = ["helm", "template", path, archive, "--namespace", path, "--include-crds",
                    "--kube-version", KUBERNETES, "-f", f"bootstrap/{path}/values.yaml"]
+        if path == "argocd":
+            command.extend(["--set-file", "vpsSyncTemplate=bootstrap/argocd/vps-sync.tpl"])
     elif chart:
         command = ["helm", "template", path.name, path, "--include-crds", "--kube-version", KUBERNETES]
     else:
