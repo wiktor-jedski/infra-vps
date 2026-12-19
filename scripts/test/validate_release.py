@@ -53,16 +53,17 @@ def check_pr(pr, changed, components):
     require(match and match[1] in REPOS, "Invalid release branch")
     app, run, attempt = match.groups()
     path = image_path(app)
-    require(changed == {path} and components[path], "A release must change only its own image list")
+    require(changed == {path} and components.get(path), "A release must change only its own image list")
     check_record(pr["body"] or "", app, run, attempt, components[path])
 
 
 def main():
-    # Keep absent paths in the map so a PR cannot silently delete a component.
+    # Protect the image list until the entire app directory is removed.
     components = {}
     for app, repo in REPOS.items():
-        path = image_path(app)
-        components[path] = read_component(path, PACKAGES[repo]) if path.exists() else None
+        if Path("apps", app).exists():
+            path = image_path(app)
+            components[path] = read_component(path, PACKAGES[repo])
     for path in Path("apps").glob("*/images/**/*"):
         require(components.get(path), f"Unexpected image component file: {path}")
     if os.getenv("GITHUB_EVENT_NAME") == "pull_request":
