@@ -55,17 +55,14 @@ def scan(packages):
     return images
 
 
-def check_private(package, token, *, allow_new=False):
+def check_private(package, token):
     request = Request(f"https://api.github.com/users/wiktor-jedski/packages/container/{package}",
                       headers={"Authorization": f"Bearer {token}"})
     try:
         with urlopen(request, timeout=30) as response:
             visibility = json.load(response)["visibility"]
     except HTTPError as error:
-        # GHCR creates new packages as private. Check again in the pull job.
-        if allow_new and error.code == 404:
-            return
-        raise
+        sys.exit(f"Cannot verify private package {package}: HTTP {error.code}")
     if visibility != "private":
         sys.exit(f"Not a private package: {package}")
 
@@ -129,10 +126,10 @@ def main(command):
     else:
         sys.exit("Unexpected operation")
     for package in packages:
-        check_private(package, token, allow_new=command == "images")
+        check_private(package, token)
     with TemporaryDirectory() as config:
         env["DOCKER_CONFIG"] = config
-        subprocess.run(["docker", "login", "ghcr.io", "-u", env["GITHUB_ACTOR"], "--password-stdin"],
+        subprocess.run(["docker", "login", "ghcr.io", "-u", env["PACKAGE_USER"], "--password-stdin"],
                        input=token, text=True, check=True)
         if command == "images":
             publish(images, env["GITHUB_SHA"], mode, revision)
