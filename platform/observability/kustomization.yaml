@@ -8,6 +8,19 @@ resources:
   - prometheus.yaml
   - node-exporter.yaml
   - grafana.yaml
+images:
+  - name: prometheus
+    newName: prom/prometheus
+    newTag: v3.5.4
+    digest: sha256:a75c5a35bc21d7afe69551eefa3cb1e1fb1775fe759408007a66b54ec3de1f29
+  - name: node-exporter
+    newName: prom/node-exporter
+    newTag: v1.11.1
+    digest: sha256:e9cff4fc67b1818f8c97adb115b9f12c9a54b533de86765d4a0effc01b357205
+  - name: grafana
+    newName: grafana/grafana
+    newTag: 13.0.2
+    digest: sha256:5dad0df181cb644a14e13617b913b261a54f7d4fd4510721dba420929f35bea2
 configMapGenerator:
   - name: prometheus
     namespace: observability

@@ -42,7 +42,7 @@ spec:
       initContainers:
         # The app can initialize an empty pair. Never let a restore do that.
         - name: verify-audio-pair
-          image: postgres:17-alpine@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73
+          image: postgres
           securityContext: &restricted
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -96,7 +96,7 @@ spec:
               memory: 64Mi
       containers:
         - name: api
-          image: ghcr.io/wiktor-jedski/changes-backend
+          image: changes-backend
           securityContext: *restricted
           ports:
             - name: http

@@ -7,6 +7,7 @@ resources:
   - web.yaml
 components:
   - ../../components/postgres
+  - ../../components/ghcr
   - images
 
 # Use Kustomize's short content hash: the full SHA-256 exceeds the Job label limit.

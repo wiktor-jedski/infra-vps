@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: homepage-web
-          image: ghcr.io/wiktor-jedski/homepage
+          image: homepage
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

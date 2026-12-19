@@ -40,7 +40,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: grafana
-          image: grafana/grafana:13.0.2@sha256:5dad0df181cb644a14e13617b913b261a54f7d4fd4510721dba420929f35bea2
+          image: grafana
           env:
             - name: GF_SERVER_ROOT_URL
               value: http://localhost:3000/

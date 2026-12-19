@@ -7,4 +7,5 @@ resources:
   - web.yaml
 components:
   - ../../components/postgres
+  - ../../components/ghcr
   - images
