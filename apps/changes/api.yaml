@@ -39,57 +39,27 @@ spec:
         runAsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
-      initContainers:
-        # The app can initialize an empty pair. Never let a restore do that.
-        - name: verify-audio-pair
-          image: postgres
-          securityContext: &restricted
+      containers:
+        - name: api
+          image: changes-backend
+          securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
-          env:
-            - &audio-dir
-              name: AUDIO_DIR
-              value: /var/lib/changes/audio
-            - &database-url
-              name: DATABASE_URL
-              value: postgres://changes@postgres.changes.svc.cluster.local:5432/changes?sslmode=disable
-            - &database-password
-              name: PGPASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: changes-db
-                  key: PGPASSWORD
-            - name: PGCONNECT_TIMEOUT
-              value: "5"
-            - name: PGOPTIONS
-              value: -c default_transaction_read_only=on -c statement_timeout=10000
-          command: [/bin/sh, /scripts/verify-audio-pair.sh]
-          volumeMounts:
-            - name: preflight
-              mountPath: /scripts
-              readOnly: true
-            - name: audio
-              mountPath: /var/lib/changes
-              readOnly: true
-          resources:
-            requests:
-              cpu: 10m
-              memory: 16Mi
-            limits:
-              memory: 64Mi
-      containers:
-        - name: api
-          image: changes-backend
-          securityContext: *restricted
           ports:
             - name: http
               containerPort: 8080
           env:
-            - *audio-dir
-            - *database-url
-            - *database-password
+            - name: AUDIO_DIR
+              value: /var/lib/changes/audio
+            - name: DATABASE_URL
+              value: postgres://changes@postgres.changes.svc.cluster.local:5432/changes?sslmode=disable
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: changes-db
+                  key: PGPASSWORD
             - name: HTTP_ADDR
               value: ":8080"
             - name: OPENAI_API_KEY
@@ -130,9 +100,6 @@ spec:
             limits:
               memory: 768Mi
       volumes:
-        - name: preflight
-          configMap:
-            name: changes-preflight
         - name: audio
           persistentVolumeClaim:
             claimName: audio

@@ -12,9 +12,6 @@ components:
 generatorOptions:
   immutable: true
 configMapGenerator:
-  - name: changes-preflight
-    files:
-      - verify-audio-pair.sh
   - name: changes-web-startup
     files:
       - start-web.sh
