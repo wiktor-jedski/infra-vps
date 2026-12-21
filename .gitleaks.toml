@@ -1,0 +1,17 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "kubeseal JSON values with a 512-byte wrapped key"
+condition = "AND"
+paths = [
+  '''^apps/changes/(changes-db|changes-providers|postgres)\.sealed\.json$''',
+  '''^apps/obiad/(obiad-owner|obiad-runtime|postgres)\.sealed\.json$''',
+  '''^platform/observability/grafana\.sealed\.json$''',
+]
+regexTarget = "line"
+# Base64 of the two-byte length (0x0200), wrapped key and authenticated payload.
+regexes = ['''^\s*"[\w-]+": "Ag[A-D][A-Za-z0-9+/]{704,}={0,2}",?\s*$''']
