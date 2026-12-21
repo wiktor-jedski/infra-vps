@@ -17,8 +17,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "0"
 spec:
-  # Restore hold: lift both Deployments to one in Git only after restoring the pair.
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
