@@ -5,6 +5,10 @@ resources:
   - setup.yaml
   - api.yaml
   - web.yaml
+  - ghcr.sealed.json
+  - postgres.sealed.json
+  - obiad-owner.sealed.json
+  - obiad-runtime.sealed.json
 components:
   - ../../components/postgres
   - ../../components/ghcr

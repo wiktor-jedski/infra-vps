@@ -1,0 +1,21 @@
+{
+  "kind": "SealedSecret",
+  "apiVersion": "bitnami.com/v1alpha1",
+  "metadata": {
+    "name": "postgres",
+    "namespace": "changes"
+  },
+  "spec": {
+    "template": {
+      "metadata": {
+        "name": "postgres",
+        "namespace": "changes"
+      }
+    },
+    "encryptedData": {
+      "POSTGRES_DB": "AgCV9wajinvXrOC/LBbGJVneA0rl1wCB/JfJCdyUvQu91XjTbJLb8hEEWwH3m5zEyOjZO9dPIzjOocxvf5ahRKbayaIJt0YMRhL9cz9kibEd/TaXM2uVXrCqVA5C3UKt4ImOlI/UPbV5DFJwGvsnG+ixAsc+7VB6hhUVFznXhylemPmD1xvzEsTavrk0BD7Y8gTMvEkzuVHSCVUghpr7pZvXSC5nmWgncVqHLlBv6veV3aFV/Kfxnk+lmtiJUk5IhibIXFzTVARafMyHB6KpTXtofI4IZf7Kt9GbittjxjEl+YEi2A3OzuHSkZtUXneWhleKh/leRstqCQ1/OLXc167mnHwIsWSyiAWRe38oFz925ZYLpjrXGsDMPmSHoB/MfOwf3970DpObJK2bA7LP/6Ds2stCWSDHlVSgxqLjLPllRVl3r5YyMXeDBeFMjwNgqbT4VX2ZW7UgwWB1dhvGaIhZIjDeq7qYZ99dCG3T7PszNwircsWYJmPnhZ2HeL168lhhwKruvSnKkllF7ZRPPgIfMoNmBSy07wTRacHuH8B0OpGSyrLxISBx4B+iTmZvUXRSCZgOsjnTx8U4QI5ubaoSPu0JUUcus+jnt6aULoM9NVqCkSuhM5zWS57UpQi+UhrHgOgqWrYgrTGghLSvKWC3w4N0JUR/ilJuvcntWwedpn8eMEBCe+TSLJlaezPmBbG41Y0tOjr7sg==",
+      "POSTGRES_PASSWORD": "AgAWyodadwwl6GbZ8gKaKtCfFGMQVMz+x8LO7H82T61zDmI/3+vQLPZ99zSkRDNIGdZepUef/gCWRgea2npLdGt4+KY2aDHejhIWEOUlvLI78r/f95QjrWmE1r0Cj0FKeCI/pTTE0GDSgkq+hOUkyh8cYraZ3hYSCqD+8zKBgd74v5lflMLjRCrSuUxeXcmC/fGiW/vn3IFgUFVgoRpMyvzOHw2k3iXpkpXayxJgFRbvJcLQhg93juTs+XEicTomepc4SBQXNh4NHQdb15YFJ/j6zlD1lUAEvvU3ppAgJ55Gbly4LRbgtYwEoAH7kxMofQCHMaxtRxXawUQmSPiDVXjRdIpRjKzPRKsNyUs/DzUVE5ZlxGxco4lW2qk/zQAc6Pftd93qhgR7MBXyrTLeLrkdRgJp3AXz8TyV/DQSD+FC4iXvVxY42J82HylnsoTY6Yqf3aBy9P9WraN1EHDoPEktZlP7RsixKYgU5RIyHcSccPrkDM9hKsp09TR3MwKO0ZKbj5qn5LVe5/I7ukh64uyGfxOXGTOhPHWMQVzTk6xJH+hLjxyE7vB3ADseB6v0SbfjHL7PRop05MyfWzrrZRi27NgUv6ZPevVZvUSbWdXvlUfh4mKYZGaB9Oq/w2pZpYmr92bcxfYpCCZHCefLVU3vumBy6f4rKdjeLTiGXGByXu66jRLzz2qDCCPx+9svOv4R0mrCJG04wS0e992mhRZLnoQ+wFa0aKrR8KE9Rd1UxQ==",
+      "POSTGRES_USER": "AgAeB1+u7hgKmI31eMQ+qyqxu1j7r6gQ1D4T4k4dYtXLQlb5mfDdV3HoWvc2OxHz0zfL1LuHGvW5iujrZq+R1CqoliF7YhSyXt9aRoO5d8cESYHL/nFAa++5oVgaPyTS+Y2VCA3BWWVNntcuc2e5pEzc6e+60NlDfUE9auvegj+6vcf4VdjZf7wj/nTci7xy0a4sVLZkIhlJNEsRekpdwTJPWzM5Z2VQBbFAuozODFz5w5+07Q6W70gUVAFKcXaUhXDpbvUwN6mF79mdiyb6u52z8Ct6pSOs7rY63glnF4IQQVp2vb8ObMhZNdxLzU+/WmHKkdteQxgIvnRGtUqfa6Qo/XKVPsnvGI/UGHghoJ+ifFMX2AnLpRBxUCoRoAExc0Y4isonfgLr7v4X4ntkSSfEdscUreVPcIlC2C9uon2PSkaNg0K9/IUDxYSJ9JL6HPppaMsUHC1ViM/94jBc7QEbOL8RS7QsYLUJXGz3V2AbjECcxSSfCYt/DgqYj3OsrmryJNRqbHY41hmBpwHnzakNFqn+MK3UJQKd+k9xem0NDmizI8UvHfLOxGzMffBdBhA9oMc/AQzBXFK62YaN9tX4V2Y1Atd51+H8T8aN86kLBABLhpnwN+keoc/r9qr01Y46uMWgWqQY0uzvZ+2mBQzOGoYGiWM/Dsqh0of5UL/Q4H3hBodXbKxd/bfAWbIBYwJT2yxQ+duM4A=="
+    }
+  }
+}

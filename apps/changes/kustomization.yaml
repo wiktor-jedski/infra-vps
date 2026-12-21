@@ -5,6 +5,10 @@ resources:
   - audio.yaml
   - api.yaml
   - web.yaml
+  - ghcr.sealed.json
+  - postgres.sealed.json
+  - changes-db.sealed.json
+  - changes-providers.sealed.json
 components:
   - ../../components/postgres
   - ../../components/ghcr

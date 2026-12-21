@@ -1,0 +1,20 @@
+{
+  "kind": "SealedSecret",
+  "apiVersion": "bitnami.com/v1alpha1",
+  "metadata": {
+    "name": "ghcr",
+    "namespace": "obiad"
+  },
+  "spec": {
+    "template": {
+      "metadata": {
+        "name": "ghcr",
+        "namespace": "obiad"
+      },
+      "type": "kubernetes.io/dockerconfigjson"
+    },
+    "encryptedData": {
+      ".dockerconfigjson": "AgB5l7BSPX9SXGwpwo5Hk17NDBQ1PhSfs1Zw5C4eb8akBK9JqGUpy4xgUxnr1yHFDvZe0g8Oymv5UuvuHX3ty7zU9T/LUqT3L+xVXR60ASzoukodmBTgTG9AA7HWy2pybxBetUhKrDUyp7UeUNExOYXLpJaYJAS7IxRKvr+Z0yMGxlNz9uKzdBzkTJA81I32Uyqqn3XWZoiIwaj4eKEOW6f4LwvhWcx5Ee08d4M1wiBOHggI3HyqkuoywsejVNqIpYjPMQ15IZHB06m9q3eLq0/GYth0bjnZgd2ziSQiTrFK3HO0uXMTBes57azuD7ZKzguj3j0rjL5ubzlS70PhapX95Tn3fbSyY9a1q4ecJB6TOBmYlF9dL+fLGlyd43CaUfZmso3PWIzJDiGJRj6Y7xd5jf45w3yA0iTC9jLTad/xur4cXUz3dqM7e/gli/VJ53HzJzxxHsdsIYrBimZSqWT6tZdCQiv9Y8NY7L39KHImvy0VeHF+N8lIq3ggzwdLVaL/O4HvDpc+jWYqWG/QH3GQ/aDdhekv3Satk101u7ltqOdan4AYAwxBNxdaEer6P4J3/KvZe+qWrSzsZmJ2AXoeRsgNuC42E8a0XfCiTOrMRXUMNf4pQseBp4zmzHXSsfd65ZbwW2qgrI7CUzXl3yqGQuG+WdkYBFIrh/cTF985jSqSJXTgf4vh3t9GFOdMRdNSuRN30Dr1zcIlMs8P1Dv9v5Y56ft5zNdm+FzupxkhWqu8oTVdI1UBzKXYNZ5oZDQeBTxvUBBlewdpEzUkn4IJhbfWkPPukH4jCWdkeJQ4ueU8q8Xq4AoBw2cvLSasdHhO4s/33UnJ0lfF1G1br62D9LMpGtuKRrwFaWN804lgeT89rF/O"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "kind": "SealedSecret",
+  "apiVersion": "bitnami.com/v1alpha1",
+  "metadata": {
+    "name": "ghcr",
+    "namespace": "changes"
+  },
+  "spec": {
+    "template": {
+      "metadata": {
+        "name": "ghcr",
+        "namespace": "changes"
+      },
+      "type": "kubernetes.io/dockerconfigjson"
+    },
+    "encryptedData": {
+      ".dockerconfigjson": "AgA+NoBeM2Cryt1BjN47Rho6Y2PveVldz3nratdphVxBwKgrb17l/vE9fHybEUcgDZvHH04A23HbLvel5+i34EwtmH7uKE3Bw3RnGeCi8aqUU8sQCx8zedJH2RGBO8rBDZDKlfVHF2bfk8WSG6xIkZLQjZXd3vwFuOZ153DV3BQ0XbQ3yWvtk/MeZB8Yc4Zsi6Fw2MVa6U47zrThVcVg4eLmun8QdIsFrqwDnTHDLxk8VLmuvfFd6rlQtbDrMdGhdrtUsBMlgFQ1SJgGr1V+uEhjaqxjiSU3NawThHbFQJxaChegCyh+eZXeiP0BFh3JKDO4vfiEj8A1Tm2z8DhP3kZe3xXfoklMt4ll0I+JxPjwVKKhb3D0hYrXHTOmELLit1jhO0NyeWznevqRQ1wNEvEgu+lqp60Z8cXHtFqtfXQVp5m9xV85IfllUdGt7jVBdDQHJgxvFR4+CDb4VimaMa6PerRjRyITMLFV3jc0WrCJ1PrhSF1DtnbtrqOHp6a0udDCiSabwU5gopAPKoiOWCk9a3KGHuyC1oIwdZgxeKjSMSNVdszAx+pCGq6NOboXOeTW4Xy4D62du8zVPWws80iJBSC3G7E3LIy9Qli+UFeORFtsCnsuQzSl4V3LQn0zz88EQAJaxSViPnLNkPnBRjh/Jw2NuZ7v4DmktPzerYheC27UUp0qvwYeF9MQ2D926FyAfCmepzBvDSKIsNx0DY4VPHOAm5utp3/LEAOCquc2DT4ALoAnsU2FsDQScO9kdgT1NzvpC7v8bIu9ZdY6IocOf9dW0TQwGVu6D55Lc6rn+0Or0BKL7cU5D8z/8PzMZ5ex6SKtWJPSZyFGMcTc5GakBgpITNURKetuw02NgqOeMQdBvHTv"
+    }
+  }
+}

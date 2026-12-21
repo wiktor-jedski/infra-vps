@@ -6,6 +6,7 @@ resources:
   - prometheus.yaml
   - node-exporter.yaml
   - grafana.yaml
+  - grafana.sealed.json
 images:
   - name: prometheus
     newName: prom/prometheus

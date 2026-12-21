@@ -1,0 +1,19 @@
+{
+  "kind": "SealedSecret",
+  "apiVersion": "bitnami.com/v1alpha1",
+  "metadata": {
+    "name": "changes-db",
+    "namespace": "changes"
+  },
+  "spec": {
+    "template": {
+      "metadata": {
+        "name": "changes-db",
+        "namespace": "changes"
+      }
+    },
+    "encryptedData": {
+      "PGPASSWORD": "AgBmZc693Zy3FTjO81HkSIzCU0ZDlZSsacy+SKPWPg2QlcplvOxTEvxH+3WbPA+qXwavgLXS3+o0lIJITGh12rRXMeG5v7EVVBaXrVhjmxhng8FJ/91ZzAS2Jb5fb92KILbx+bEb1mXeS894pCJVIF6IDFlf3SsPAWiggju6S+SXih2wLDmj2ypPmWyCR8L3p6w8rZqE15MHN89D0eW/XqRhH75N0B3NXJYXeLvHbzWBbjxgQuvMpsM/AcoMiA/HfGnBPVXbaptH6oPtlqqDYKMfdpNdKxx5rLNrKeLEfadsHd04kAGLlDg/WjElyCNSLwqM0VDUhjHdaksMUQDr708Uiz09UlvuXbVyMTJKEQjcP+GAEkqTmhe85yLPCd+duxmyJRUkdbjj1Fha0V1F1cvP/Bl7F3De7CQ4H4E/5wX1B2k2H6K7kI/vkOn4B0Kimu9/ftz1QtRdE79jWuZFW6nmhLsv/EVaSw34CpZRw+Ngg6EdEe6Ek1+HAWr3dAzOmmibWsZ7epqR0b0LO515wyR5ICESH5Sd4YIcuEyURs213bu1UbU1y7cKO4ACxHHxk/uqeACWnoORzoia5Q+fotLa7xduhM33MQAxwyyz9zt0J9gIu79ccgn3LMyk2pvjiOQHU2A71DHmzPTKynw7a6U1S80CIxwOYEcQ4n9M6de4OsBL54RzdfOEchs12uMLW8w5lfngx+7r5NjjAy9Y/zu1TV+ou/4RcGfWOoqHPOE7AA=="
+    }
+  }
+}

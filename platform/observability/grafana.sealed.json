@@ -1,0 +1,20 @@
+{
+  "kind": "SealedSecret",
+  "apiVersion": "bitnami.com/v1alpha1",
+  "metadata": {
+    "name": "grafana",
+    "namespace": "observability"
+  },
+  "spec": {
+    "template": {
+      "metadata": {
+        "name": "grafana",
+        "namespace": "observability"
+      }
+    },
+    "encryptedData": {
+      "admin-password": "AgAkxkcG/e1gClDNyCE/rqN9DTyiZX+QfCSBcOH4dReXzLlbkYP4KcVlZIJjCW+5o7oFVvJMOMtgNTlFPzMQ2DqI9RWkiL2CJ3mVhc3WhNe8Mo/gKKv8R/thl6uSAFGRtLOKKBLAdaqKDMoFPWBVOmXSBhVxZhYhvab3/eHu6+rX5Sfi+vv2+cV/TfaFgMFhxkAR8ZSpBV7x/jg/GIeIGR73mVPDDRVuqiZPqAqu4EX9nN2HXOtJirdbulHqkDo/7TxDVwCJ43xK6CdCvbKh06VO+s0+rdtISN8PMj7XaPy4PHjdUQBZNwIqKrW6SuP/5ItWWKd1dfJHl2LCZAjsGmgRTObfbCSDQWThnqsC6hhAf9bkav0KqWOROTXp6Q3h/zRxtT7K+YX3rTF3bRfbimsIR5Zc20qfWu9IZBKFUs+pkXeacYAfLhBQTKma4wjUMnShYrob1jk4FDKbPRpIa1PaKg4LUCjkDX92fur0ZQZCbRnj8vxfAxmqGeKAAnTmwHhz8QSbbk2LDzV0bHlYTPe8nDxiLtUn/ZIeQUS1VItsVUpW4Lf1/ErIqNxiX4XzodDJxWzA0YHCEkvpHdAcaT4KGAkrGm21eBOJ8y/6791qEeX5wphNVBaPTmAdbvzZQfZmtJN5QaIzmQWGeq9l7Svj5pSxYs5+g+MNUBpQRT0+6IMLCAYzLCU19fi2EdTKhvtzKseSH4jQmKr8tohQLzPJMfOoXjEKXCrT63GgnHZsMQ==",
+      "secret-key": "AgB4FAlLeHfAYranWV916vIVN9PDZf1UfNjmNzu8bQZ1fQiQRUWaBrVkRofG2Az9wLDlLuaDsXV2FAI4GpzNswXXIkSBcgvGjgAt7leiocgitVczFCT/Q0Ncg9YDlU/Doqi5+OT6uyWVxiR7UTRel562pb/Q+r4wA+OLhEehhu17SMHjzV37gBg346MxcSdvvqTjZwFcNBZVOKj9RJh+BkNcSEPdZiA04s8alfTkjjPWLg0lHfMZfyAMn2Ca65w40I79CHHRaHhtniFiafmJFli57YIMCAdphQvwk+9NISHzxnkqow4E6k+vjqKA0YA37QR6CJmnJuZd0ZTh6WyqwfkS79tLpa8VykR3PYQAD6QoMC7VsckmIBJYfC+b+hV8ZGbQ0h+bIaAI9/A+ne7nEVYTo3F5JQ6bt1wY432S2QVolYB6Uy4jVSwyBZA2/QYJZNXwOt56PAniOzGiZUv6l1kjUOMu33QH4m5JYugo/5KtSkGCbG7vJsbOGvphBfHWTeijv1U7efuH7eHskO+mwKzQkNc/zhizjaWXY4BG2xtUfR3VlWGMP5FxJdxQpYsELAlBArRgxORSwG7TAw/eOb2CnKUeO8TRSAfATpa8OZz5K+q+opjmIG/up3JHGMayYgFFNezEDvPQudoAE/8yQ1qG1POkWM1sd+/YasKNal/3wgkP3789CTbJL/Ndo+1ZAZ0gGe2V5seo6R+oNV5CAkxkQZH1fzREjLSZzXdAHgFjTSf+5goHWSmaiBhIfn5gIFOD7PBEhnsN+RraUBVw+4ip"
+    }
+  }
+}
