@@ -6,8 +6,7 @@ from pathlib import Path
 import yaml
 
 from scripts.charts import CHARTS
-from scripts.release_spec import DIGEST, INFRA, PACKAGES, REGISTRY, image_path
-from scripts.test.validate_release import REPOS, read_component
+from scripts.release_spec import DIGEST, INFRA, PACKAGES, REGISTRY, REPOS, image_path, read_component
 
 OPTIONS = "argocd.argoproj.io/sync-options"
 ROOT = "argocd/applications"

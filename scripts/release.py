@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+from pull_images import pull_images
 from release_spec import DIGEST, PACKAGES, REGISTRY, release_mode, validate_refs
 
 
@@ -114,8 +115,7 @@ def main(command):
         if command == "images":
             publish(images, env["GITHUB_SHA"], mode, revision)
         else:
-            for ref in refs:
-                subprocess.run(["docker", "pull", "--platform", "linux/amd64", ref], check=True)
+            pull_images(refs)
 
 
 if __name__ == "__main__":
