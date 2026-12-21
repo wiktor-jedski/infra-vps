@@ -1,0 +1,19 @@
+{
+  "kind": "SealedSecret",
+  "apiVersion": "bitnami.com/v1alpha1",
+  "metadata": {
+    "name": "obiad-owner",
+    "namespace": "obiad"
+  },
+  "spec": {
+    "template": {
+      "metadata": {
+        "name": "obiad-owner",
+        "namespace": "obiad"
+      }
+    },
+    "encryptedData": {
+      "OBIAD_OWNER_PASSWORD": "AgA5RN0j8PAsugje7Rc6Ci8nuMsFoBaqeeVOtn4S1IOLAXKy9cvndY0nIA6xVUoJwXrTA8y7UBsQlr7nJgFXYMOCg3j5aVLgXZN4pxPmRd7WUx/CCIZNhECmBqteKERWLqgNKhy20AzkQwH02K0r86a50GBkQ6lzt7vy6YP43jiq8TOiKp9jltYhd6b3MSXmOwkrVkIV7a6jRbvlM+XcWPXycqj4Y5OjaJ+FWUk8YgOaNXYv6GjuKqfleuTyykvhLuvU2bs3RWcWTUKej/jwzZRUBq5E4G/DEL7tR+Bimy4g3//WB8on7yHbm7ILUKLJ3QXVejvdGdJ097D9GC92zYE/31y9pn/20kY4kMJvnH1i2TiANYe2RKmJOiasShl2WEebLkTS5SbzcmRWl5nJd+owVA2989JylJ53kbGNG2WBjb64a29w9Jy4UVR/2TUnad2S7u9OX9hLrw3S1+aoZGS1+yhPatP1+dW+gYk63Is4SwK2QmEumErfcAGklEoMvks/3cwlf8S+R6gcl+j5EoXOgvtzX7X3qlmjQAsFCVjK0YLDyGQ/Yk5Yzq/DX0mc4eLOJ0kF+kvK+1N8e2nKIhb+vWKm8BpieHGkM6oH2ZHm9ZjyeoVtC3Irx5irgK0xwxUtHSBbLNuj5HQXk9LKIaoW821BrfrNkyguAMW58Npk6tYJVMReVPaJHODIkbgYr5IYCDZnFHiaQIZlGo74E+CHF3pAQTdmSBN2Egiy6nPzaQ=="
+    }
+  }
+}

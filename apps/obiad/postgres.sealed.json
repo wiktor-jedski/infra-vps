@@ -1,0 +1,21 @@
+{
+  "kind": "SealedSecret",
+  "apiVersion": "bitnami.com/v1alpha1",
+  "metadata": {
+    "name": "postgres",
+    "namespace": "obiad"
+  },
+  "spec": {
+    "template": {
+      "metadata": {
+        "name": "postgres",
+        "namespace": "obiad"
+      }
+    },
+    "encryptedData": {
+      "POSTGRES_DB": "AgAzRv1xaZ557yq4C/JF8TbWRPOrA6TZZy7Uhb+/8l5oxdizzdSe7LlLMmuxlZziw14cE2Ml98TXiC8LhNW/618YksUNZLgx9+kHQMMWUZG9+p/idcpWv39i7khv2zpyvemvO/egN9vTPx2cm3Upy+ZZljKF4PXr+AWvV45pQ1nDBiS7/cKRv2m2qLBNkxSucl9TD5jhy6MqU+aD0SxbXj7ahsxeFuF9RWCY7z52tSqxJ/Mww8NjU8nHYDrMFim9ScmYVYRAAGQRDi0ze8PXjFrSirb60tFnPzcd6J5s+PqAmH36XkmP8vaq8ABHvWmhAGtOijRMmOWBjYe6NLwK+OiNRBtJkFjXX0BhkR/lsPnxppSXehigdv9ffPI28PeZwjkQx9rPDbDB+M5dn24aae/WHNEEEngWCSYI7qvJd6UPKWZKZHXLhFpZB6RkfK8+PaZuFnjRMa65KgM7QlDvwx16FpXnJCzZlr/JMUnsW/61D+zTGF1coFBjmTHjZZxqh11NFGURY47Avs1CsLFK0dBFh/wjsFrpovY+dT/h2q25+2HVA02zuQr569dvzD2UQD3i3vkeqUw0n6czKkhNPD5fbIv1yeQKuPDAZL9RFf2r3CUFeW+ujxSWjbJj+uETAlA4nPOZhjazhaLg29Vhuhw9GeOjKMFlUOQdqV5qG8jB/MEyzfGsMkOD33N2/8zbIddsoii476WIpQ==",
+      "POSTGRES_PASSWORD": "AgBicyQBGE7wZzde/Im1/oIjs+6mrQGvkQxnQ8brGhypRBQdyEwinOFiefgDTC8Kc1ddC43bhAlqyUR30doDwIqRQdqVxjwmmgMHikSbcaYLH8bkcVTDw22TaVYKRNdVJnkIKU1JWBpMF1r46K15mF3coO9bHf7pKUyP5W9WTtZH9Zg8W9jCqQ0dfmzuRDQP0i9UY1XhmW0RjZw3UFfFPAIEUXZdxIhVFBwqqzBgJ0ZWcf8iRjflhfseWk8WUTYoAQOe2OPfETRy1mZtJhhZAxoJ8zofKb+VsbZAaF7xSuRFbgTeWUpybZZh2IiqHEHb6qGBUu5DoF8Us+00GPmn3HOM2RIUQifZVgi7r7qDNQJqXnT39Px1wJ/0ylB2mp4NkNk4I+ven26VZwh5HiNg275q3BK+cgtIvJ4s9qokeM/kEky5LDY3VFqZUJT+l8r8ACOlaDOX78v/8dySdvq10WXR3ZD+JgTTjT/9gnDcp2U6FhWUrQEc0GmuuV+mt60qPFWdUfla/3+yGcmfdVdJ5djygw/V9TPIYiVAtKzzOb82iw/xIUkvKeEzMVFL44KNdYzR3vtXGQQWm5p3glzNnZD2dIC7RJLIbrhXrsJWanaYOttvf9voqYiyuyZ81r5UIhwksNEaaAN4vvvGmf8aPatAG//Y+ihWwnNqYWY4d6f0m7SQXI6INH9qRBoelMJ7edy8TufrCqy8jI2b0wsyhUB4P20uj0yXF0q/DESxXvZcWA==",
+      "POSTGRES_USER": "AgA/VHCSoaYG3lfHktgXOshO/PUBbwcBs6gp7wEs2CvgLuh4G+EgyrD/Mwb/U415bdjqlQtj9tBZpzDHgcoX90fJtC5xF6m4OfNL+HpxOaqEPyns15Fpiko/+hN6h/S2EmTSjRV9e8sR4CLqYijQUiQSNvxt1bh2EsjRuvMbOAMESBrh3UjYBwmkGW9m1Z/8ONvW3xb/laRiTfQN5P3tFYWygRqcvC6Z/i7qaodHu34e5QA9/jpag01Fx59O90dTvQJH97TMJG7RTrKacEwTm2G1/tcmM39FGL2MZh3fkzEQe3H1g2+hEabPyKLEASgi5qQLlbqhD+BIEj2lXAnOvm1NffStTVxFQkdWzCVQdRuS/lIeOILL3gOVSXflHF+mlPb0xHo0zUFVo4RZzpSXm/O2rS8tVlnVFTQxTW2obus2k0g5TQLCzWN6jHunrfxuNSVd+WDLyhhHTzzywJ7VVus9Fd/PeoznnHxi9b9H/D4ONU7zCuODfPROFzpzvLC2cPVB1kAKRpMx8YHWxnTLEdK9aOrVLtqymCLBvM5j5CAm/4ytnneTeViNEG04bGeS9VQQ3SD3McYDvje76q0GFVOMR79XsrYgdXnuHsO+3QKFY39w6BG3XW87vIj/TIkK2aAFSi45u8c2m/OLwetKLAvh3NG4ktmRSOD6sZjc4CiT32r06bHcWrdW1sne+s+Voo+l6XHSwpqx"
+    }
+  }
+}
