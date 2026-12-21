@@ -19,7 +19,7 @@ components:
 configMapGenerator:
   - name: obiad-setup
     literals:
-      - template=1
+      - template=2
 replacements:
   - source:
       kind: Job
