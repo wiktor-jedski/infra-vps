@@ -7,7 +7,14 @@ import subprocess
 from pathlib import Path
 
 from scripts.release_spec import (
-    COMPONENT_HEADER, INFRA, MANUAL, PACKAGES, PUSH, image_path, require, validate_refs,
+    COMPONENT_HEADER,
+    INFRA,
+    MANUAL,
+    PACKAGES,
+    PUSH,
+    image_path,
+    require,
+    validate_refs,
 )
 
 BOT = "jedski-vps-releases[bot]"

@@ -8,7 +8,13 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from release_spec import (
-    COMPONENT_HEADER, INFRA, PACKAGES, image_path, release_mode, require, validate_refs,
+    COMPONENT_HEADER,
+    INFRA,
+    PACKAGES,
+    image_path,
+    release_mode,
+    require,
+    validate_refs,
 )
 
 
