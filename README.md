@@ -1,6 +1,13 @@
 # infra-vps
 
-A K3s based infrastructure for a personal VPS.
+Three production apps run on a single VPS with K3s (Kubernetes).
+
+- **Deployment:** Argo CD (GitOps), Kustomize, Helm
+- **CI/CD:** GitHub Actions, Docker, Trivy, GitHub Container Registry (GHCR)
+- **Monitoring:** Prometheus, Grafana, Node Exporter
+- **Secrets:** Sealed Secrets
+- **HTTPS and routing:** Caddy
+- **Databases:** PostgreSQL
 
 ## Instructions
 
