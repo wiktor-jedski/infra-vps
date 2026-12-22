@@ -3,9 +3,9 @@
 ```mermaid
 flowchart LR
     browser([Browser]) -->|HTTPS| edge
-    git[infra-vps · master] -->|manifests| argo
+    git["infra-vps · master"] -->|manifests| argo
 
-    subgraph cluster[Single VPS · K3s]
+    subgraph cluster["Single VPS · K3s"]
         edge[Caddy] --> home[Homepage]
         edge -->|static files| ow[Obiad web]
         edge -->|/api/*| oa[Obiad API]
@@ -15,9 +15,9 @@ flowchart LR
         ca --> records[(Changes PostgreSQL)]
         ca --> audio[(Audio)]
 
-        argo[Argo CD] -. sync .-> state[Apps · edge · monitoring]
+        argo[Argo CD] -. sync .-> state["Apps · edge · monitoring"]
         grafana[Grafana] -->|query| prom[Prometheus]
-        prom -. scrape .-> targets[Homepage · APIs · node exporter]
+        prom -. scrape .-> targets["Homepage · APIs · node exporter"]
     end
 
     admin([Operator]) -->|private forward| grafana
