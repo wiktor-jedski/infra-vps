@@ -26,8 +26,12 @@ def scan_report(package, report):
                 continue
             version = finding.get("FixedVersion")
             fixed += bool(version)
-            print(package, finding["VulnerabilityID"], finding["Severity"],
-                  f"fix: {version}" if version else "unfixed")
+            print(
+                package,
+                finding["VulnerabilityID"],
+                finding["Severity"],
+                f"fix: {version}" if version else "unfixed",
+            )
     print(f"{package}: {secrets} secrets, {fixed} fixable HIGH/CRITICAL findings")
     return not (secrets or fixed)
 
@@ -37,12 +41,24 @@ def scan(packages):
     passed = True
     for package in packages:
         # Resolve once. Publish the exact image that passed the scanner.
-        image = output("docker", "image", "inspect", "--format", "{{.Id}}", f"{package}:local")
+        image = output(
+            "docker", "image", "inspect", "--format", "{{.Id}}", f"{package}:local"
+        )
         images[package] = image
-        report = output("./trivy", "image", "--quiet", "--image-src=docker",
-                        "--scanners=vuln,secret", "--image-config-scanners=secret",
-                        "--ignorefile=", "--secret-config=", "--config=",
-                        "--format=json", "--list-all-pkgs=false", image)
+        report = output(
+            "./trivy",
+            "image",
+            "--quiet",
+            "--image-src=docker",
+            "--scanners=vuln,secret",
+            "--image-config-scanners=secret",
+            "--ignorefile=",
+            "--secret-config=",
+            "--config=",
+            "--format=json",
+            "--list-all-pkgs=false",
+            image,
+        )
         passed &= scan_report(package, json.loads(report))
     if not passed:
         sys.exit("Release blocked by Trivy")
@@ -50,8 +66,10 @@ def scan(packages):
 
 
 def check_private(package, token):
-    request = Request(f"https://api.github.com/users/wiktor-jedski/packages/container/{package}",
-                      headers={"Authorization": f"Bearer {token}"})
+    request = Request(
+        f"https://api.github.com/users/wiktor-jedski/packages/container/{package}",
+        headers={"Authorization": f"Bearer {token}"},
+    )
     try:
         with urlopen(request, timeout=30) as response:
             visibility = json.load(response)["visibility"]
@@ -67,7 +85,11 @@ def publish(images, source, mode, revision):
         name = REGISTRY + package
         tag = f"{name}:{source}-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}"
         subprocess.run(["docker", "tag", image, tag], check=True)
-        log = output("docker", "push", "--platform", "linux/amd64", tag)
+        try:
+            log = output("docker", "push", "--platform", "linux/amd64", tag)
+        except subprocess.CalledProcessError as e:
+            print("error:", e.output)
+            raise
         digest = re.search(rf"\bdigest: ({DIGEST})\b", log)
         if not digest:
             sys.exit(f"No registry digest for {package}")
@@ -109,13 +131,26 @@ def main(command):
         check_private(package, token)
     with TemporaryDirectory() as config:
         env["DOCKER_CONFIG"] = config
-        subprocess.run(["docker", "login", "ghcr.io", "-u", env["PACKAGE_USER"], "--password-stdin"],
-                       input=token, text=True, check=True)
+        subprocess.run(
+            [
+                "docker",
+                "login",
+                "ghcr.io",
+                "-u",
+                env["PACKAGE_USER"],
+                "--password-stdin",
+            ],
+            input=token,
+            text=True,
+            check=True,
+        )
         if command == "images":
             publish(images, env["GITHUB_SHA"], mode, revision)
         else:
             for ref in refs:
-                subprocess.run(["docker", "pull", "--platform", "linux/amd64", ref], check=True)
+                subprocess.run(
+                    ["docker", "pull", "--platform", "linux/amd64", ref], check=True
+                )
 
 
 if __name__ == "__main__":
