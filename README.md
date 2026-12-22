@@ -1,3 +1,15 @@
+# infra-vps
+
+A K3s based infrastructure for a personal VPS.
+
+## Instructions
+
+Read the [runbook](RUNBOOK.md).
+
+## Architecture
+
+### Infrastructure
+
 <!-- markdownlint-disable-file MD041 -->
 
 ```mermaid
@@ -31,7 +43,7 @@ flowchart LR
     class argo,grafana,prom control
 ```
 
-## Build and publish images
+### Build and publish images
 
 ```mermaid
 flowchart LR
@@ -48,7 +60,7 @@ flowchart LR
     class pr release
 ```
 
-## Deploy a release
+### Deploy a release
 
 Each PR pins the image digests for one app. Argo CD syncs after the merge.
 
@@ -70,3 +82,7 @@ flowchart LR
     class pr release
     class argo control
 ```
+
+## License
+
+MIT
