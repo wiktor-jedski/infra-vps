@@ -2,4 +2,4 @@ apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 images:
   - name: ghcr.io/wiktor-jedski/homepage
-    digest: sha256:5c2234980aa39ea02745b8776d284305b7372544031a7c3392d874c8928f9ddc
+    digest: sha256:152223a155a3e244b4098110cc3f7c3b1e17a34f2d260b4d834424f136e1499e
