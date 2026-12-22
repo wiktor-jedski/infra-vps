@@ -1,3 +1,6 @@
+__pycache__/
+.seal.*/
+
 # Runtime inputs and workstation overrides
 .env
 .env.*
