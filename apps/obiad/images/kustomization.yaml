@@ -2,8 +2,8 @@ apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 images:
   - name: ghcr.io/wiktor-jedski/obiad-frontend
-    digest: sha256:bdbd3375ebbc70012ba2f5b805a32cc0443344c3fe9b13d482d9448dab3ea55a
+    digest: sha256:8b205cb0fccb2a2112be2e96742bc3b41e8e07deeabb001d01e4ca0b42f6c59c
   - name: ghcr.io/wiktor-jedski/obiad-backend
-    digest: sha256:f7c0348522a253c9745e5a196f19fe04ef29d6944c3409d9b126f9e561c2ac2a
+    digest: sha256:c5cb8c4c3fa686aca6ad9adcf9501290164d640411c7bca7c45278fc8fde2b19
   - name: ghcr.io/wiktor-jedski/obiad-setup
-    digest: sha256:d80f6092aaac1bbb0e70e1b11414b60aeb8cf7185f67423184b74304e62e081f
+    digest: sha256:7bc15c12edaf5db7f60b1ed567ad39722096c40021b139b21ca2d17bb967cf5a
