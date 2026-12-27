@@ -1,0 +1,275 @@
+{
+  "uid": "vps-overview",
+  "title": "VPS overview",
+  "description": "Host capacity, private scrapes, application health and deployments. An Argo CD sync can also apply configuration changes.",
+  "tags": [
+    "vps",
+    "vps-monitoring"
+  ],
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Monitoring",
+      "tags": [
+        "vps-monitoring"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 1},
+      "type": "row",
+      "title": "Service health",
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 2,
+      "gridPos": {"x": 0, "y": 1, "w": 24, "h": 4},
+      "type": "stat",
+      "title": "Prometheus targets",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "up{job=~\"homepage-web|obiad|changes|argocd|node-exporter\"}", "legendFormat": "{{job}}", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "palette-classic"}, "mappings": [{"type": "value", "options": {"1": {"text": "UP", "color": "green"}, "0": {"text": "DOWN", "color": "red"}}}]}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "auto", "graphMode": "none", "textMode": "value_and_name"}
+    },
+    {
+      "id": 3,
+      "gridPos": {"x": 0, "y": 5, "w": 24, "h": 4},
+      "type": "stat",
+      "title": "Argo CD · last observed state",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "argocd_app_info{job=\"argocd\",health_status=\"Healthy\",sync_status=\"Synced\"} or (0 * argocd_app_info{job=\"argocd\"})", "legendFormat": "{{name}} · {{health_status}} · {{sync_status}}", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "orange", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "auto", "graphMode": "none", "textMode": "name", "text": {"titleSize": 13}}
+    },
+    {
+      "id": 4,
+      "gridPos": {"x": 0, "y": 9, "w": 24, "h": 1},
+      "type": "row",
+      "title": "Host capacity",
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 5,
+      "gridPos": {"x": 0, "y": 10, "w": 6, "h": 4},
+      "type": "stat",
+      "title": "CPU busy",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "1 - avg(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"}[$__rate_interval]))", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1, "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 6,
+      "gridPos": {"x": 6, "y": 10, "w": 6, "h": 4},
+      "type": "stat",
+      "title": "Memory in use",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "node_memory_MemTotal_bytes{job=\"node-exporter\"} - node_memory_MemAvailable_bytes{job=\"node-exporter\"}", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "bytes", "color": {"mode": "fixed", "fixedColor": "purple"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 7,
+      "gridPos": {"x": 12, "y": 10, "w": 6, "h": 4},
+      "type": "stat",
+      "title": "Root disk in use",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "1 - node_filesystem_avail_bytes{job=\"node-exporter\",mountpoint=\"/\"} / node_filesystem_size_bytes{job=\"node-exporter\",mountpoint=\"/\"}", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1, "color": {"mode": "fixed", "fixedColor": "orange"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 8,
+      "gridPos": {"x": 18, "y": 10, "w": 6, "h": 4},
+      "type": "stat",
+      "title": "Available to workloads",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "node_filesystem_avail_bytes{job=\"node-exporter\",mountpoint=\"/\"}", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "bytes", "color": {"mode": "fixed", "fixedColor": "green"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 9,
+      "gridPos": {"x": 0, "y": 14, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "CPU busy",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "1 - avg(rate(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"}[$__rate_interval]))", "legendFormat": "Busy", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1, "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}}
+    },
+    {
+      "id": 10,
+      "gridPos": {"x": 12, "y": 14, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Memory",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "node_memory_MemTotal_bytes{job=\"node-exporter\"} - node_memory_MemAvailable_bytes{job=\"node-exporter\"}", "legendFormat": "Used", "instant": false, "range": true},
+        {"refId": "B", "expr": "node_memory_MemAvailable_bytes{job=\"node-exporter\"}", "legendFormat": "Available", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "bytes", "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}}
+    },
+    {
+      "id": 11,
+      "gridPos": {"x": 0, "y": 22, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Root filesystem · free space",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "node_filesystem_avail_bytes{job=\"node-exporter\",mountpoint=\"/\"}", "legendFormat": "Available", "instant": false, "range": true},
+        {"refId": "B", "expr": "predict_linear(node_filesystem_avail_bytes{job=\"node-exporter\",mountpoint=\"/\"}[6h], 24 * 3600)", "legendFormat": "Projected in 24h", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "bytes", "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "description": "Linear forecast from the previous six hours. Negative values predict exhaustion within a day."
+    },
+    {
+      "id": 12,
+      "gridPos": {"x": 12, "y": 22, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Disk throughput",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(rate(node_disk_read_bytes_total{job=\"node-exporter\",device!~\"loop.*|ram.*|dm-.*\"}[$__rate_interval]))", "legendFormat": "Reads", "instant": false, "range": true},
+        {"refId": "B", "expr": "sum(rate(node_disk_written_bytes_total{job=\"node-exporter\",device!~\"loop.*|ram.*|dm-.*\"}[$__rate_interval]))", "legendFormat": "Writes", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "Bps", "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}}
+    },
+    {
+      "id": 13,
+      "gridPos": {"x": 0, "y": 30, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Network · ingress",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "rate(node_network_receive_bytes_total{job=\"node-exporter\",device=~\"(en|eth|wlan|wl|bond|eno).*\"}[$__rate_interval])", "legendFormat": "{{device}}", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "Bps", "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}}
+    },
+    {
+      "id": 14,
+      "gridPos": {"x": 12, "y": 30, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Network · egress",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "rate(node_network_transmit_bytes_total{job=\"node-exporter\",device=~\"(en|eth|wlan|wl|bond|eno).*\"}[$__rate_interval])", "legendFormat": "{{device}}", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "Bps", "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}}
+    },
+    {
+      "id": 15,
+      "gridPos": {"x": 0, "y": 38, "w": 24, "h": 1},
+      "type": "row",
+      "title": "Applications",
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 16,
+      "gridPos": {"x": 0, "y": 39, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Resident memory",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "process_resident_memory_bytes{job=~\"homepage-web|obiad|changes\"}", "legendFormat": "{{job}}", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "bytes", "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}}
+    },
+    {
+      "id": 17,
+      "gridPos": {"x": 12, "y": 39, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Process CPU usage",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "rate(process_cpu_seconds_total{job=~\"homepage-web|obiad|changes\"}[$__rate_interval])", "legendFormat": "{{job}}", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "cores", "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}}
+    },
+    {
+      "id": 18,
+      "gridPos": {"x": 0, "y": 47, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Client errors · rolling hour",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(http_request_duration_seconds_count{job=\"homepage-web\",route!~\"/metrics|/healthz\",status=~\"4..\"}[1h]))", "legendFormat": "Homepage", "instant": false, "range": true},
+        {"refId": "B", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route!=\"/health\",status=~\"4..\"}[1h]))", "legendFormat": "Obiad", "instant": false, "range": true},
+        {"refId": "C", "expr": "sum(increase(changes_api_requests_total{job=\"changes\",status_class=\"4xx\"}[1h]))", "legendFormat": "Changes", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "interval": "5m"
+    },
+    {
+      "id": 19,
+      "gridPos": {"x": 12, "y": 47, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Server errors · rolling hour",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(http_request_duration_seconds_count{job=\"homepage-web\",route!~\"/metrics|/healthz\",status=~\"5..\"}[1h]))", "legendFormat": "Homepage", "instant": false, "range": true},
+        {"refId": "B", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route!=\"/health\",status=~\"5..\"}[1h]))", "legendFormat": "Obiad", "instant": false, "range": true},
+        {"refId": "C", "expr": "sum(increase(changes_api_requests_total{job=\"changes\",status_class=\"5xx\"}[1h]))", "legendFormat": "Changes", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "interval": "5m"
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "name": "Deployment syncs",
+        "enable": true,
+        "iconColor": "rgba(99, 164, 255, 1)",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "Prometheus"
+        },
+        "expr": "sum by (name, phase) (increase(argocd_app_sync_total{job=\"argocd\"}[2m])) > 0",
+        "step": "60s",
+        "titleFormat": "{{name}} · {{phase}}",
+        "textFormat": "Argo CD sync",
+        "tagKeys": "name,phase",
+        "type": "dashboard"
+      }
+    ]
+  }
+}

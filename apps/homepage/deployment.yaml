@@ -41,7 +41,7 @@ spec:
               containerPort: 3000
           readinessProbe:
             httpGet:
-              path: /
+              path: /healthz
               port: http
             periodSeconds: 5
             timeoutSeconds: 2

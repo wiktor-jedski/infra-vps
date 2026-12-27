@@ -21,6 +21,15 @@ scrape_configs:
       - targets: [changes-api.changes.svc.cluster.local:8080]
         labels:
           instance: changes-api:8080
+  - job_name: argocd
+    static_configs:
+      - targets: [argocd-application-controller-metrics.argocd.svc.cluster.local:8082]
+    metric_relabel_configs:
+      - source_labels: [__name__, name]
+        regex: 'argocd_app_(sync_total|info);(homepage|obiad|changes|caddy|observability)'
+        action: keep
+      - regex: '__name__|job|instance|name|phase|health_status|sync_status'
+        action: labelkeep
   - job_name: node-exporter
     static_configs:
       - targets: [node-exporter.observability.svc.cluster.local:9100]

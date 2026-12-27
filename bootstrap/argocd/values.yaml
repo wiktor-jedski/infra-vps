@@ -50,6 +50,8 @@ server:
         resources: [events]
         verbs: [create]
 controller:
+  metrics:
+    enabled: true
   resources:
     requests: {cpu: 100m, memory: 256Mi}
     limits: {memory: 768Mi}
@@ -86,4 +88,25 @@ extraObjects:
     spec:
       podSelector: {}
       policyTypes: [Ingress]
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: controller-metrics
+      namespace: argocd
+    spec:
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: argocd-application-controller
+      policyTypes: [Ingress]
+      ingress:
+        - from:
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: observability
+              podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: prometheus
+          ports:
+            - protocol: TCP
+              port: 8082
   - '{{ tpl (required "Supply vpsSyncTemplate with --set-file" .Values.vpsSyncTemplate) . }}'

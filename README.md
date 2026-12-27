@@ -37,6 +37,7 @@ flowchart LR
         argo[Argo CD] -. sync .-> state["Apps · edge · monitoring"]
         grafana[Grafana] -->|query| prom[Prometheus]
         prom -. scrape .-> targets["Homepage · APIs · node exporter"]
+        prom -. app health and syncs .-> argo
     end
 
     admin([Operator]) -->|private forward| grafana
