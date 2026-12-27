@@ -53,15 +53,13 @@ With Prometheus open, run this in another terminal after two scrapes:
 python3 -m scripts.ops metrics
 ```
 
-Expect Homepage, Obiad, Changes, node exporter and Argo CD to report `up`.
+Expect Homepage, Obiad, Changes and node exporter to report `up`.
 
-Use **VPS overview** for host resources, errors and Argo CD syncs.
+Use **VPS overview** for scrape health, host resources and application errors.
 
 Select an app dashboard for product activity and request performance.
 
 Counts estimate events in the selected range. They do not identify visitors.
-
-Sync markers include configuration changes, not only new images.
 
 ### Enable monitoring on an existing cluster
 
@@ -69,19 +67,7 @@ Deploy the Homepage image with `/healthz` before changing the readiness path.
 
 Deploy the instrumented Changes image to populate the recording panels.
 
-Upgrade the pinned Argo CD chart once to enable private controller metrics.
-
-Use the bootstrap values and sync template. Keep the existing release name.
-
-```sh
-charts=$(mktemp -d)
-python3 -m scripts.charts "$charts"
-helm upgrade argocd "$charts/argocd.tgz" --kube-context "$CTX" \
-  -n argocd --wait -f bootstrap/argocd/values.yaml \
-  --set-file vpsSyncTemplate=bootstrap/argocd/vps-sync.tpl
-```
-
-Check all five targets after two scrapes.
+Merge the dashboard changes after both app releases. Argo CD syncs them.
 
 ## Deploy a release
 

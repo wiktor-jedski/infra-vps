@@ -1,7 +1,7 @@
 {
   "uid": "vps-overview",
   "title": "VPS overview",
-  "description": "Host capacity, private scrapes, application health and deployments. An Argo CD sync can also apply configuration changes.",
+  "description": "Scrape health, host capacity, application resource use and HTTP errors.",
   "tags": [
     "vps",
     "vps-monitoring"
@@ -41,26 +41,14 @@
       "title": "Prometheus targets",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
       "targets": [
-        {"refId": "A", "expr": "up{job=~\"homepage-web|obiad|changes|argocd|node-exporter\"}", "legendFormat": "{{job}}", "instant": true, "range": false}
+        {"refId": "A", "expr": "up{job=~\"homepage-web|obiad|changes|node-exporter\"}", "legendFormat": "{{job}}", "instant": true, "range": false}
       ],
       "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "palette-classic"}, "mappings": [{"type": "value", "options": {"1": {"text": "UP", "color": "green"}, "0": {"text": "DOWN", "color": "red"}}}]}, "overrides": []},
       "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "auto", "graphMode": "none", "textMode": "value_and_name"}
     },
     {
-      "id": 3,
-      "gridPos": {"x": 0, "y": 5, "w": 24, "h": 4},
-      "type": "stat",
-      "title": "Argo CD · last observed state",
-      "datasource": {"type": "prometheus", "uid": "Prometheus"},
-      "targets": [
-        {"refId": "A", "expr": "argocd_app_info{job=\"argocd\",health_status=\"Healthy\",sync_status=\"Synced\"} or (0 * argocd_app_info{job=\"argocd\"})", "legendFormat": "{{name}} · {{health_status}} · {{sync_status}}", "instant": true, "range": false}
-      ],
-      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "orange", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []},
-      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "auto", "graphMode": "none", "textMode": "name", "text": {"titleSize": 13}}
-    },
-    {
       "id": 4,
-      "gridPos": {"x": 0, "y": 9, "w": 24, "h": 1},
+      "gridPos": {"x": 0, "y": 5, "w": 24, "h": 1},
       "type": "row",
       "title": "Host capacity",
       "collapsed": false,
@@ -68,7 +56,7 @@
     },
     {
       "id": 5,
-      "gridPos": {"x": 0, "y": 10, "w": 6, "h": 4},
+      "gridPos": {"x": 0, "y": 6, "w": 6, "h": 4},
       "type": "stat",
       "title": "CPU busy",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -80,7 +68,7 @@
     },
     {
       "id": 6,
-      "gridPos": {"x": 6, "y": 10, "w": 6, "h": 4},
+      "gridPos": {"x": 6, "y": 6, "w": 6, "h": 4},
       "type": "stat",
       "title": "Memory in use",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -92,7 +80,7 @@
     },
     {
       "id": 7,
-      "gridPos": {"x": 12, "y": 10, "w": 6, "h": 4},
+      "gridPos": {"x": 12, "y": 6, "w": 6, "h": 4},
       "type": "stat",
       "title": "Root disk in use",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -104,7 +92,7 @@
     },
     {
       "id": 8,
-      "gridPos": {"x": 18, "y": 10, "w": 6, "h": 4},
+      "gridPos": {"x": 18, "y": 6, "w": 6, "h": 4},
       "type": "stat",
       "title": "Available to workloads",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -116,7 +104,7 @@
     },
     {
       "id": 9,
-      "gridPos": {"x": 0, "y": 14, "w": 12, "h": 8},
+      "gridPos": {"x": 0, "y": 10, "w": 12, "h": 8},
       "type": "timeseries",
       "title": "CPU busy",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -128,7 +116,7 @@
     },
     {
       "id": 10,
-      "gridPos": {"x": 12, "y": 14, "w": 12, "h": 8},
+      "gridPos": {"x": 12, "y": 10, "w": 12, "h": 8},
       "type": "timeseries",
       "title": "Memory",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -141,7 +129,7 @@
     },
     {
       "id": 11,
-      "gridPos": {"x": 0, "y": 22, "w": 12, "h": 8},
+      "gridPos": {"x": 0, "y": 18, "w": 12, "h": 8},
       "type": "timeseries",
       "title": "Root filesystem · free space",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -155,7 +143,7 @@
     },
     {
       "id": 12,
-      "gridPos": {"x": 12, "y": 22, "w": 12, "h": 8},
+      "gridPos": {"x": 12, "y": 18, "w": 12, "h": 8},
       "type": "timeseries",
       "title": "Disk throughput",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -168,7 +156,7 @@
     },
     {
       "id": 13,
-      "gridPos": {"x": 0, "y": 30, "w": 12, "h": 8},
+      "gridPos": {"x": 0, "y": 26, "w": 12, "h": 8},
       "type": "timeseries",
       "title": "Network · ingress",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -180,7 +168,7 @@
     },
     {
       "id": 14,
-      "gridPos": {"x": 12, "y": 30, "w": 12, "h": 8},
+      "gridPos": {"x": 12, "y": 26, "w": 12, "h": 8},
       "type": "timeseries",
       "title": "Network · egress",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -192,7 +180,7 @@
     },
     {
       "id": 15,
-      "gridPos": {"x": 0, "y": 38, "w": 24, "h": 1},
+      "gridPos": {"x": 0, "y": 34, "w": 24, "h": 1},
       "type": "row",
       "title": "Applications",
       "collapsed": false,
@@ -200,7 +188,7 @@
     },
     {
       "id": 16,
-      "gridPos": {"x": 0, "y": 39, "w": 12, "h": 8},
+      "gridPos": {"x": 0, "y": 35, "w": 12, "h": 8},
       "type": "timeseries",
       "title": "Resident memory",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -212,7 +200,7 @@
     },
     {
       "id": 17,
-      "gridPos": {"x": 12, "y": 39, "w": 12, "h": 8},
+      "gridPos": {"x": 12, "y": 35, "w": 12, "h": 8},
       "type": "timeseries",
       "title": "Process CPU usage",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -224,7 +212,7 @@
     },
     {
       "id": 18,
-      "gridPos": {"x": 0, "y": 47, "w": 12, "h": 8},
+      "gridPos": {"x": 0, "y": 43, "w": 12, "h": 8},
       "type": "timeseries",
       "title": "Client errors · rolling hour",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -239,7 +227,7 @@
     },
     {
       "id": 19,
-      "gridPos": {"x": 12, "y": 47, "w": 12, "h": 8},
+      "gridPos": {"x": 12, "y": 43, "w": 12, "h": 8},
       "type": "timeseries",
       "title": "Server errors · rolling hour",
       "datasource": {"type": "prometheus", "uid": "Prometheus"},
@@ -252,24 +240,5 @@
       "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
       "interval": "5m"
     }
-  ],
-  "annotations": {
-    "list": [
-      {
-        "name": "Deployment syncs",
-        "enable": true,
-        "iconColor": "rgba(99, 164, 255, 1)",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "Prometheus"
-        },
-        "expr": "sum by (name, phase) (increase(argocd_app_sync_total{job=\"argocd\"}[2m])) > 0",
-        "step": "60s",
-        "titleFormat": "{{name}} · {{phase}}",
-        "textFormat": "Argo CD sync",
-        "tagKeys": "name,phase",
-        "type": "dashboard"
-      }
-    ]
-  }
+  ]
 }

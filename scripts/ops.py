@@ -72,7 +72,7 @@ def metrics():
     for job, state in jobs:
         print(job, state)
     require(
-        jobs == [(name, "up") for name in ("argocd", "changes", "homepage-web", "node-exporter", "obiad")],
+        jobs == [(name, "up") for name in ("changes", "homepage-web", "node-exporter", "obiad")],
         "Missing, unexpected or unhealthy Prometheus targets",
     )
 
