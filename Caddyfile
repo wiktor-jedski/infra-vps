@@ -33,8 +33,9 @@
 		reverse_proxy grafana:3000
 	}
 
-	handle /metrics {
-	  respond 404
+	@private path /metrics /metrics/ /healthz /healthz/
+	handle @private {
+		respond 404
 	}
 
 	# Everything else → the Express app.

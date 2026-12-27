@@ -55,6 +55,20 @@ python3 -m scripts.ops metrics
 
 Expect Homepage, Obiad, Changes and node exporter to report `up`.
 
+Use **VPS overview** for scrape health, host resources and application errors.
+
+Select an app dashboard for product activity and request performance.
+
+Counts estimate events in the selected range. They do not identify visitors.
+
+### Enable monitoring on an existing cluster
+
+Deploy the Homepage image with `/healthz` before changing the readiness path.
+
+Deploy the instrumented Changes image to populate the recording panels.
+
+Merge the dashboard changes after both app releases. Argo CD syncs them.
+
 ## Deploy a release
 
 Review the release bot PR. Match each digest to the verified source run.

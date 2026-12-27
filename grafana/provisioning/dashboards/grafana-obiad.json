@@ -1,65 +1,274 @@
 {
   "uid": "obiad-overview",
   "title": "Obiad",
-  "tags": ["obiad"],
+  "description": "API requests, not unique searches. Paging and retries also call search. A new counter needs two scrapes before Prometheus can estimate its increase.",
+  "tags": [
+    "obiad",
+    "vps-monitoring"
+  ],
   "schemaVersion": 39,
-  "version": 1,
-  "refresh": "15s",
-  "time": {"from": "now-1h", "to": "now"},
-  "templating": {
-    "list": [{"name": "datasource", "type": "datasource", "query": "prometheus", "label": "Prometheus"}]
+  "version": 2,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
   },
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Monitoring",
+      "tags": [
+        "vps-monitoring"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true
+    }
+  ],
   "panels": [
     {
       "id": 1,
-      "title": "Backend scrape health",
-      "type": "stat",
-      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0},
-      "datasource": {"type": "prometheus", "uid": "${datasource}"},
-      "targets": [{"refId": "A", "expr": "up{job=\"obiad\"}"}],
-      "fieldConfig": {"defaults": {"min": 0, "max": 1}, "overrides": []}
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 1},
+      "type": "row",
+      "title": "Discovery · successful API requests",
+      "collapsed": false,
+      "panels": []
     },
     {
       "id": 2,
-      "title": "Requests per second",
-      "type": "timeseries",
-      "gridPos": {"h": 8, "w": 18, "x": 6, "y": 0},
-      "datasource": {"type": "prometheus", "uid": "${datasource}"},
-      "targets": [{"refId": "A", "expr": "sum by (route) (rate(obiad_http_requests_total{job=\"obiad\"}[5m]))", "legendFormat": "{{route}}"}]
+      "gridPos": {"x": 0, "y": 1, "w": 6, "h": 4},
+      "type": "stat",
+      "title": "Food searches",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=\"/api/v1/substitutes/search\",status=~\"2..\"}[$__range]))", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
     },
     {
       "id": 3,
-      "title": "Server errors per second",
-      "type": "timeseries",
-      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
-      "datasource": {"type": "prometheus", "uid": "${datasource}"},
-      "targets": [{"refId": "A", "expr": "sum by (route) (rate(obiad_http_requests_total{job=\"obiad\",status=~\"5..\"}[5m]))", "legendFormat": "{{route}}"}]
+      "gridPos": {"x": 6, "y": 1, "w": 6, "h": 4},
+      "type": "stat",
+      "title": "Profile searches",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=\"/api/v1/substitutes/search-by-profile\",status=~\"2..\"}[$__range]))", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "purple"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
     },
     {
       "id": 4,
-      "title": "p95 request duration",
-      "type": "timeseries",
-      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
-      "datasource": {"type": "prometheus", "uid": "${datasource}"},
-      "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum by (le, route) (rate(obiad_http_request_duration_seconds_bucket{job=\"obiad\"}[5m])))", "legendFormat": "{{route}}"}],
-      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []}
+      "gridPos": {"x": 12, "y": 1, "w": 6, "h": 4},
+      "type": "stat",
+      "title": "Random picks",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=\"/api/v1/food-objects/random\",status=~\"2..\"}[$__range]))", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "green"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
     },
     {
       "id": 5,
-      "title": "Backend resident memory",
-      "type": "timeseries",
-      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
-      "datasource": {"type": "prometheus", "uid": "${datasource}"},
-      "targets": [{"refId": "A", "expr": "process_resident_memory_bytes{job=\"obiad\"}"}],
-      "fieldConfig": {"defaults": {"unit": "bytes"}, "overrides": []}
+      "gridPos": {"x": 18, "y": 1, "w": 6, "h": 4},
+      "type": "stat",
+      "title": "Autocomplete",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=\"/api/v1/food-suggestions\",status=~\"2..\"}[$__range]))", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "orange"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
     },
     {
       "id": 6,
-      "title": "Go routines",
+      "gridPos": {"x": 0, "y": 5, "w": 12, "h": 8},
       "type": "timeseries",
-      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
-      "datasource": {"type": "prometheus", "uid": "${datasource}"},
-      "targets": [{"refId": "A", "expr": "go_goroutines{job=\"obiad\"}"}]
+      "title": "Search requests · rolling hour",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=\"/api/v1/substitutes/search\",status=~\"2..\"}[1h]))", "legendFormat": "Food", "instant": false, "range": true},
+        {"refId": "B", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=\"/api/v1/substitutes/search-by-profile\",status=~\"2..\"}[1h]))", "legendFormat": "Macro profile", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "interval": "5m"
+    },
+    {
+      "id": 7,
+      "gridPos": {"x": 12, "y": 5, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Discovery requests · rolling hour",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=\"/api/v1/food-objects/random\",status=~\"2..\"}[1h]))", "legendFormat": "Random", "instant": false, "range": true},
+        {"refId": "B", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=\"/api/v1/food-suggestions\",status=~\"2..\"}[1h]))", "legendFormat": "Suggestions", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "interval": "5m"
+    },
+    {
+      "id": 8,
+      "gridPos": {"x": 0, "y": 13, "w": 24, "h": 1},
+      "type": "row",
+      "title": "API performance · excludes health checks",
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 9,
+      "gridPos": {"x": 0, "y": 14, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "API requests per second",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (route) (rate(obiad_http_requests_total{job=\"obiad\",route=~\"/api/.*\"}[$__rate_interval]))", "legendFormat": "{{route}}", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "reqps", "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}}
+    },
+    {
+      "id": 10,
+      "gridPos": {"x": 12, "y": 14, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Request duration · p95",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "histogram_quantile(0.95, sum by (le, route) (rate(obiad_http_request_duration_seconds_bucket{job=\"obiad\",route=~\"/api/.*\"}[$__rate_interval])))", "legendFormat": "{{route}}", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s", "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}}
+    },
+    {
+      "id": 11,
+      "gridPos": {"x": 0, "y": 22, "w": 12, "h": 8},
+      "type": "bargauge",
+      "title": "Search errors",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=~\"/api/v1/substitutes/.*\",status=~\"400|422\"}[$__range]))", "legendFormat": "Invalid input or page", "instant": true, "range": false},
+        {"refId": "B", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=~\"/api/v1/substitutes/.*\",status=~\"404\"}[$__range]))", "legendFormat": "Missing food", "instant": true, "range": false},
+        {"refId": "C", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=~\"/api/v1/substitutes/.*\",status=~\"504\"}[$__range]))", "legendFormat": "Timeout", "instant": true, "range": false},
+        {"refId": "D", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=~\"/api/v1/substitutes/.*\",status=~\"503\"}[$__range]))", "legendFormat": "Catalog unavailable", "instant": true, "range": false},
+        {"refId": "E", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=~\"/api/v1/substitutes/.*\",status=~\"500\"}[$__range]))", "legendFormat": "Internal error", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true}
+    },
+    {
+      "id": 12,
+      "gridPos": {"x": 12, "y": 22, "w": 12, "h": 8},
+      "type": "bargauge",
+      "title": "Requests outside the router",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=\"unmatched\",status=\"404\"}[$__range]))", "legendFormat": "Unknown path", "instant": true, "range": false},
+        {"refId": "B", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=\"unmatched\",status=\"405\"}[$__range]))", "legendFormat": "Method not allowed", "instant": true, "range": false},
+        {"refId": "C", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=\"unmatched\",status=\"413\"}[$__range]))", "legendFormat": "Body too large", "instant": true, "range": false},
+        {"refId": "D", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=\"unmatched\",status=\"501\"}[$__range]))", "legendFormat": "Unsupported method", "instant": true, "range": false},
+        {"refId": "E", "expr": "sum(increase(obiad_http_requests_total{job=\"obiad\",route=\"unmatched\",status!~\"404|405|413|501\"}[$__range]))", "legendFormat": "Other rejections", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true},
+      "description": "Early rejections can occur before routing. No request URLs are collected."
+    },
+    {
+      "id": 13,
+      "gridPos": {"x": 0, "y": 30, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Server errors · rolling hour",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (route)(increase(obiad_http_requests_total{job=\"obiad\",route=~\"/api/.*\",status=~\"5..\"}[1h]))", "legendFormat": "{{route}}", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "interval": "5m"
+    },
+    {
+      "id": 14,
+      "gridPos": {"x": 12, "y": 30, "w": 12, "h": 8},
+      "type": "bargauge",
+      "title": "Client errors by route",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (route, status)(increase(obiad_http_requests_total{job=\"obiad\",route=~\"/api/.*\",status=~\"4..\"}[$__range]))", "legendFormat": "{{route}} · {{status}}", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true}
+    },
+    {
+      "id": 15,
+      "gridPos": {"x": 0, "y": 38, "w": 24, "h": 1},
+      "type": "row",
+      "title": "Backend",
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 16,
+      "gridPos": {"x": 0, "y": 39, "w": 8, "h": 6},
+      "type": "stat",
+      "title": "Scrape health",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "up{job=\"obiad\"}", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "noValue": "Missing"
+        },
+        "overrides": []
+      },
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 17,
+      "gridPos": {"x": 8, "y": 39, "w": 8, "h": 6},
+      "type": "timeseries",
+      "title": "Resident memory",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "process_resident_memory_bytes{job=\"obiad\"}", "legendFormat": "API", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "bytes", "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}}
+    },
+    {
+      "id": 18,
+      "gridPos": {"x": 16, "y": 39, "w": 8, "h": 6},
+      "type": "timeseries",
+      "title": "Goroutines",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "go_goroutines{job=\"obiad\"}", "legendFormat": "API", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto", "axisSoftMin": 0, "axisSoftMax": 1}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}}
     }
   ]
 }

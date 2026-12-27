@@ -8,20 +8,11 @@ configMapGenerator:
       - dashboards/homepage.json
       - dashboards/grafana-obiad.json
       - dashboards/grafana-changes.json
+      - dashboards/vps.json
   - name: grafana-datasources
     files:
       - datasources/prometheus.yml
 replacements:
-  # The homepage panels reference a fixed datasource UID, not its display name.
-  - sourceValue: Prometheus
-    targets:
-      - select:
-          kind: ConfigMap
-          name: grafana-datasources
-        fieldPaths:
-          - data.[prometheus.yml].datasources.0.uid
-        options:
-          create: true
   - sourceValue: http://prometheus.observability.svc:9090
     targets:
       - select:

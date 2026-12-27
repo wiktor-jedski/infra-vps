@@ -24,7 +24,7 @@ PORTS = {"grafana": 3000, "prometheus": 9090}
 
 def routes():
     paths = {
-        "jedski.pl": ("metrics", "metrics/", "grafana", "grafana/", "grafana/login"),
+        "jedski.pl": ("metrics", "metrics/", "healthz", "healthz/", "grafana", "grafana/", "grafana/login"),
         "obiad.jedski.pl": ("metrics", "metrics/", "metrics-test", "health"),
         "changes.jedski.pl": ("metrics", "metrics/", "metrics-test", "healthz"),
     }

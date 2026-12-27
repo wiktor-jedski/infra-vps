@@ -5,8 +5,7 @@
 }
 
 jedski.pl {
-	# Express also serves /metrics with a trailing slash.
-	@private path /metrics /metrics/ /grafana /grafana/*
+	@private path /metrics /metrics/ /healthz /healthz/ /grafana /grafana/*
 	route {
 		respond @private 404
 		reverse_proxy homepage-web.homepage.svc.cluster.local:3000

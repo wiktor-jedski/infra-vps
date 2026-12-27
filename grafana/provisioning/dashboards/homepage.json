@@ -1,149 +1,312 @@
 {
-  "annotations": {
-    "list": [
-      {
-        "builtIn": 1,
-        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
-        "enable": true,
-        "hide": true,
-        "iconColor": "rgba(0, 211, 255, 1)",
-        "name": "Annotations & Alerts",
-        "type": "dashboard"
-      }
-    ]
+  "uid": "homepage-overview",
+  "title": "Homepage",
+  "description": "Aggregate page requests, not visitors. Successful HTML GETs include cache validations. Client categories are estimates and do not identify people.",
+  "tags": [
+    "homepage",
+    "vps-monitoring"
+  ],
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
   },
-  "editable": true,
-  "fiscalYearStartMonth": 0,
-  "graphTooltip": 0,
-  "id": null,
-  "links": [],
-  "liveNow": false,
-  "panels": [
+  "links": [
     {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
-      "description": "Per-second HTTP request rate, broken down by route.",
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "palette-classic" },
-          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 1 },
-          "unit": "reqps"
-        },
-        "overrides": []
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
-      "id": 1,
-      "options": {
-        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "multi", "sort": "desc" }
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
-          "expr": "sum by (route) (rate(http_request_duration_seconds_count[1m]))",
-          "legendFormat": "{{route}}",
-          "refId": "A"
-        }
+      "type": "dashboards",
+      "title": "Monitoring",
+      "tags": [
+        "vps-monitoring"
       ],
-      "title": "Request rate by route",
-      "type": "timeseries"
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
-      "description": "p95 request latency across the whole app.",
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "palette-classic" },
-          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 1 },
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
-      "id": 2,
-      "options": {
-        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "single", "sort": "none" }
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
-          "expr": "histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket[5m])))",
-          "legendFormat": "p95 {{route}}",
-          "refId": "A"
-        }
-      ],
-      "title": "p95 latency by route",
-      "type": "timeseries"
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
-      "description": "Host CPU usage (1 - idle), summed across cores.",
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "palette-classic" },
-          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 1 },
-          "max": 1,
-          "min": 0,
-          "unit": "percentunit"
-        },
-        "overrides": []
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
-      "id": 3,
-      "options": {
-        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "single", "sort": "none" }
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
-          "expr": "1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[1m]))",
-          "legendFormat": "cpu busy",
-          "refId": "A"
-        }
-      ],
-      "title": "Host CPU busy",
-      "type": "timeseries"
-    },
-    {
-      "datasource": { "type": "prometheus", "uid": "Prometheus" },
-      "description": "Host memory used (total - available).",
-      "fieldConfig": {
-        "defaults": {
-          "color": { "mode": "palette-classic" },
-          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 1 },
-          "unit": "bytes"
-        },
-        "overrides": []
-      },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
-      "id": 4,
-      "options": {
-        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
-        "tooltip": { "mode": "single", "sort": "none" }
-      },
-      "targets": [
-        {
-          "datasource": { "type": "prometheus", "uid": "Prometheus" },
-          "expr": "node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes",
-          "legendFormat": "memory used",
-          "refId": "A"
-        }
-      ],
-      "title": "Host memory used",
-      "type": "timeseries"
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": true
     }
   ],
-  "refresh": "30s",
-  "schemaVersion": 39,
-  "style": "dark",
-  "tags": ["homepage"],
-  "templating": { "list": [] },
-  "time": { "from": "now-1h", "to": "now" },
-  "timepicker": {},
-  "timezone": "",
-  "title": "Homepage overview",
-  "uid": "homepage-overview",
-  "version": 1,
-  "weekStart": ""
+  "panels": [
+    {
+      "id": 1,
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 1},
+      "type": "row",
+      "title": "Audience · selected range",
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 2,
+      "gridPos": {"x": 0, "y": 1, "w": 6, "h": 4},
+      "type": "stat",
+      "title": "Page requests",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(homepage_page_requests_total{job=\"homepage-web\"}[$__range]))", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 3,
+      "gridPos": {"x": 6, "y": 1, "w": 6, "h": 4},
+      "type": "stat",
+      "title": "Blog post requests",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(homepage_post_requests_total{job=\"homepage-web\"}[$__range]))", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "purple"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 4,
+      "gridPos": {"x": 12, "y": 1, "w": 6, "h": 4},
+      "type": "stat",
+      "title": "Project clicks",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(homepage_project_clicks_total{job=\"homepage-web\"}[$__range]))", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "orange"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 5,
+      "gridPos": {"x": 18, "y": 1, "w": 6, "h": 4},
+      "type": "stat",
+      "title": "Full CV requests",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(homepage_cv_requests_total{job=\"homepage-web\",response=\"full\"}[$__range]))", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "fixed", "fixedColor": "green"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 6,
+      "gridPos": {"x": 0, "y": 5, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Page requests · rolling hour",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (page)(increase(homepage_page_requests_total{job=\"homepage-web\"}[1h]))", "legendFormat": "{{page}}", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}},
+      "interval": "5m"
+    },
+    {
+      "id": 7,
+      "gridPos": {"x": 12, "y": 5, "w": 12, "h": 8},
+      "type": "bargauge",
+      "title": "Published posts",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (slug)(increase(homepage_post_requests_total{job=\"homepage-web\"}[$__range]))", "legendFormat": "{{slug}}", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true}
+    },
+    {
+      "id": 8,
+      "gridPos": {"x": 0, "y": 13, "w": 12, "h": 8},
+      "type": "bargauge",
+      "title": "Referrer categories",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (source)(increase(homepage_page_referrers_total{job=\"homepage-web\"}[$__range]))", "legendFormat": "{{source}}", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true},
+      "description": "Direct includes requests with no referrer information."
+    },
+    {
+      "id": 9,
+      "gridPos": {"x": 12, "y": 13, "w": 12, "h": 8},
+      "type": "bargauge",
+      "title": "Estimated client types",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (client)(increase(homepage_page_clients_total{job=\"homepage-web\"}[$__range]))", "legendFormat": "{{client}}", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true},
+      "description": "User-agent categories are approximate. A browser request is not proof of a human visitor."
+    },
+    {
+      "id": 10,
+      "gridPos": {"x": 0, "y": 21, "w": 24, "h": 8},
+      "type": "status-history",
+      "title": "Page requests by hour · seven days",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum(increase(homepage_page_requests_total{job=\"homepage-web\"}[1h]))", "legendFormat": "Last 24h", "instant": false, "range": true},
+        {"refId": "B", "expr": "sum(increase(homepage_page_requests_total{job=\"homepage-web\"}[1h] offset 1d))", "legendFormat": "1d earlier", "instant": false, "range": true},
+        {"refId": "C", "expr": "sum(increase(homepage_page_requests_total{job=\"homepage-web\"}[1h] offset 2d))", "legendFormat": "2d earlier", "instant": false, "range": true},
+        {"refId": "D", "expr": "sum(increase(homepage_page_requests_total{job=\"homepage-web\"}[1h] offset 3d))", "legendFormat": "3d earlier", "instant": false, "range": true},
+        {"refId": "E", "expr": "sum(increase(homepage_page_requests_total{job=\"homepage-web\"}[1h] offset 4d))", "legendFormat": "4d earlier", "instant": false, "range": true},
+        {"refId": "F", "expr": "sum(increase(homepage_page_requests_total{job=\"homepage-web\"}[1h] offset 5d))", "legendFormat": "5d earlier", "instant": false, "range": true},
+        {"refId": "G", "expr": "sum(increase(homepage_page_requests_total{job=\"homepage-web\"}[1h] offset 6d))", "legendFormat": "6d earlier", "instant": false, "range": true}
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "dark-gray",
+                "value": null
+              },
+              {
+                "color": "dark-blue",
+                "value": 0.5
+              },
+              {
+                "color": "blue",
+                "value": 3
+              },
+              {
+                "color": "light-blue",
+                "value": 10
+              },
+              {
+                "color": "green",
+                "value": 25
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {"showValue": "auto", "rowHeight": 0.9, "colWidth": 0.96, "legend": {"showLegend": false}},
+      "timeFrom": "24h",
+      "interval": "1h",
+      "description": "Each row offsets the same clock hours by one day. Hover for counts. Uses the last 24 hours as the reference for relative time ranges."
+    },
+    {
+      "id": 11,
+      "gridPos": {"x": 0, "y": 29, "w": 12, "h": 8},
+      "type": "bargauge",
+      "title": "Project link clicks",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (project)(increase(homepage_project_clicks_total{job=\"homepage-web\"}[$__range]))", "legendFormat": "{{project}}", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true},
+      "description": "Requests for project redirects. Automated clients can also follow links."
+    },
+    {
+      "id": 12,
+      "gridPos": {"x": 12, "y": 29, "w": 12, "h": 8},
+      "type": "bargauge",
+      "title": "CV requests by language",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (language, response)(increase(homepage_cv_requests_total{job=\"homepage-web\"}[$__range]))", "legendFormat": "{{language}} · {{response}}", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true},
+      "description": "Partial responses can represent several byte ranges from one PDF viewer."
+    },
+    {
+      "id": 13,
+      "gridPos": {"x": 0, "y": 37, "w": 24, "h": 1},
+      "type": "row",
+      "title": "Web server · excludes scrapes and probes",
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 14,
+      "gridPos": {"x": 0, "y": 38, "w": 8, "h": 5},
+      "type": "stat",
+      "title": "Scrape health",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "up{job=\"homepage-web\"}", "legendFormat": "", "instant": true, "range": false}
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "noValue": "Missing"
+        },
+        "overrides": []
+      },
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "graphMode": "none", "textMode": "value"}
+    },
+    {
+      "id": 15,
+      "gridPos": {"x": 8, "y": 38, "w": 8, "h": 5},
+      "type": "bargauge",
+      "title": "Missing pages and files",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (route)(increase(http_request_duration_seconds_count{job=\"homepage-web\",route!~\"/metrics|/healthz\",status=\"404\"}[$__range]))", "legendFormat": "{{route}}", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true}
+    },
+    {
+      "id": 16,
+      "gridPos": {"x": 16, "y": 38, "w": 8, "h": 5},
+      "type": "bargauge",
+      "title": "Rejected methods and server errors",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (method, status)(increase(http_request_duration_seconds_count{job=\"homepage-web\",route!~\"/metrics|/healthz\",status=~\"405|5..\"}[$__range]))", "legendFormat": "{{method}} · {{status}}", "instant": true, "range": false}
+      ],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0, "min": 0, "color": {"mode": "palette-classic"}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "values": false, "fields": ""}, "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true}
+    },
+    {
+      "id": 17,
+      "gridPos": {"x": 0, "y": 43, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Request rate by route",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (route) (rate(http_request_duration_seconds_count{job=\"homepage-web\",route!~\"/metrics|/healthz\"}[$__rate_interval]))", "legendFormat": "{{route}}", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "reqps", "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}}
+    },
+    {
+      "id": 18,
+      "gridPos": {"x": 12, "y": 43, "w": 12, "h": 8},
+      "type": "timeseries",
+      "title": "Request duration · p95",
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket{job=\"homepage-web\",route!~\"/metrics|/healthz\"}[$__rate_interval])))", "legendFormat": "{{route}}", "instant": false, "range": true}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s", "color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "auto"}}, "overrides": []},
+      "options": {"tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}}
+    }
+  ]
 }
