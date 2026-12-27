@@ -2,6 +2,6 @@ apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 images:
   - name: ghcr.io/wiktor-jedski/changes-frontend
-    digest: sha256:336dc85b4885da5a6c4a4ad655017f1f4f77be793a96ebe16a31923deabc01f5
+    digest: sha256:23c8a9a30a02aed5452ff6ebb805ea9f2f5dc565b92e1333f7308ac09bb5076a
   - name: ghcr.io/wiktor-jedski/changes-backend
-    digest: sha256:7aa77c342108511505568cf8c3eaf20acb2ee771fa8d81805dfad0603d6fb2af
+    digest: sha256:8f1e7af75e762d5613da5edafdad96725e6eb232237bf1711e13ea188f55d962
