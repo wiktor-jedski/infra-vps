@@ -83,6 +83,12 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: changes-web
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: achtung
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: achtung
       ports:
         - protocol: TCP
           port: 8080

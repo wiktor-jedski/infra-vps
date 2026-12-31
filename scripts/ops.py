@@ -11,13 +11,14 @@ from pathlib import Path
 from scripts import sealed
 from scripts.release_spec import INFRA, require
 
-APPS = ("homepage", "obiad", "changes", "caddy", "observability")
+APPS = ("homepage", "obiad", "changes", "achtung", "caddy", "observability")
 DEPLOYMENTS = (
     "homepage/homepage-web",
     "obiad/obiad-web",
     "obiad/obiad-api",
     "changes/changes-web",
     "changes/changes-api",
+    "achtung/achtung",
 )
 PORTS = {"grafana": 3000, "prometheus": 9090}
 
@@ -27,6 +28,7 @@ def routes():
         "jedski.pl": ("metrics", "metrics/", "healthz", "healthz/", "grafana", "grafana/", "grafana/login"),
         "obiad.jedski.pl": ("metrics", "metrics/", "metrics-test", "health"),
         "changes.jedski.pl": ("metrics", "metrics/", "metrics-test", "healthz"),
+        "achtung.jedski.pl": ("metrics", "metrics/", "metrics-test", "healthz", "healthz/", "readyz", "readyz/"),
     }
 
     def request(url):
@@ -72,7 +74,7 @@ def metrics():
     for job, state in jobs:
         print(job, state)
     require(
-        jobs == [(name, "up") for name in ("changes", "homepage-web", "node-exporter", "obiad")],
+        jobs == [(name, "up") for name in ("achtung", "changes", "homepage-web", "node-exporter", "obiad")],
         "Missing, unexpected or unhealthy Prometheus targets",
     )
 
@@ -141,6 +143,8 @@ def sync(k, context, app):
             all(p["status"]["phase"] in ("Succeeded", "Failed") for p in pods["items"]),
             "An Obiad setup pod is still active.",
         )
+    if app == "achtung":
+        print("A replacement ends all rooms. Check that no match needs to continue.")
     confirm(context, f"Check prior writes. Sync {app} at {revision}?")
     subprocess.run(
         [
@@ -190,6 +194,8 @@ def restart(k, context, target):
             "Wait for the provider Secret to sync before restarting.",
         )
         print("Drain recording and deletion jobs. The single writer will stop briefly.")
+    if ns == "achtung":
+        print("A restart ends all rooms. Check that no match needs to continue.")
     confirm(context, f"Restart {target} at {revision}?")
     rollout = [*k, "-n", ns, "rollout"]
     subprocess.run([*rollout, "restart", f"deployment/{deployment}"], check=True)

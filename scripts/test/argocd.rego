@@ -1,6 +1,6 @@
 package trivy
 
-# Argo must apply Services and NetworkPolicies in the five workload namespaces.
+# Argo must apply Services and NetworkPolicies in the workload namespaces.
 # Reassess the namespace Roles at the next quarterly review.
 ignore {
     input.ID == "KSV-0056"

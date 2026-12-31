@@ -27,6 +27,7 @@ FILES = {
         "changes": ("postgres", "changes-db", "changes-providers", "ghcr"),
         "obiad": ("postgres", "obiad-owner", "obiad-runtime", "ghcr"),
         "homepage": ("ghcr",),
+        "achtung": ("ghcr",),
     }.items()
     for name in names
 }

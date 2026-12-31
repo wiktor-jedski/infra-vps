@@ -16,6 +16,11 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
+  name: achtung
+---
+apiVersion: v1
+kind: Namespace
+metadata:
   name: edge
 ---
 apiVersion: v1

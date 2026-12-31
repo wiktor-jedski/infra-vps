@@ -8,6 +8,7 @@ configMapGenerator:
       - dashboards/homepage.json
       - dashboards/grafana-obiad.json
       - dashboards/grafana-changes.json
+      - dashboards/achtung.json
       - dashboards/vps.json
   - name: grafana-datasources
     files:
