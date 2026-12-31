@@ -1,7 +1,7 @@
 fullnameOverride: sealed-secrets
 serviceAccount:
   name: sealed-secrets
-additionalNamespaces: &targets [homepage, obiad, changes, observability]
+additionalNamespaces: &targets [homepage, obiad, changes, achtung, observability]
 rbac:
   clusterRole: false
   namespacedRoles: true
