@@ -98,11 +98,20 @@ Include only the sealed pull credential in the workload PR. Run validation.
 
 Before sync, ensure the `achtung` namespace exists for the Helm bindings.
 
-Update the Argo CD release with the pinned chart and bootstrap values.
+Update both controllers with the pinned charts and bootstrap values.
 
-Pass `--set-file vpsSyncTemplate=bootstrap/argocd/vps-sync.tpl` to Helm.
+- Sealed Secrets must watch `achtung` and bind `secrets-unsealer` there.
+- Argo CD needs `--set-file vpsSyncTemplate=bootstrap/argocd/vps-sync.tpl`.
+- Check the `vps-sync` Role and RoleBinding in `achtung` before approval.
 
-Check the `vps-sync` Role and RoleBinding in `achtung` before approval.
+After sync, verify that the controller created the private pull Secret:
+
+```sh
+kubectl --context "$CTX" -n achtung get sealedsecret ghcr
+kubectl --context "$CTX" -n achtung get secret ghcr -o name
+```
+
+If `SYNCED` is empty, check the controller watch list before replacing tokens.
 
 ### Check an Achtung release
 
