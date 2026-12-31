@@ -6,6 +6,7 @@ from pathlib import Path
 
 INFRA = "wiktor-jedski/infra-vps"
 PACKAGES = {
+    "wiktor-jedski/achtung": ("achtung",),
     "wiktor-jedski/homepage": ("homepage",),
     "wiktor-jedski/obiad": ("obiad-frontend", "obiad-backend", "obiad-setup"),
     "wiktor-jedski/changes": ("changes-frontend", "changes-backend"),

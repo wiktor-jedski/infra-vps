@@ -2,6 +2,8 @@ apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 # Resolve short names before the bot-managed components pin full repository names.
 images:
+  - name: achtung
+    newName: ghcr.io/wiktor-jedski/achtung
   - name: homepage
     newName: ghcr.io/wiktor-jedski/homepage
   - name: obiad-frontend
