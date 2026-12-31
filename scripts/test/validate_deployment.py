@@ -41,6 +41,9 @@ def check_deployment(targets):
         raise ValueError(f"Missing production root: {ROOT}")
     has_claims = False
     retained = False
+    sealed = set()
+    watched = set()
+    unsealers = set()
     for path, target in targets.items():
         refs = set()
         for doc in yaml.load_all(target.read_bytes(), Loader=yaml.CSafeLoader):
@@ -49,6 +52,21 @@ def check_deployment(targets):
             kind, meta = doc["kind"], doc["metadata"]
             name = meta["name"]
             spec = doc.get("spec", {})
+            if kind == "SealedSecret":
+                sealed.add(meta["namespace"])
+            if path == "sealed-secrets":
+                if kind == "Deployment" and name == "sealed-secrets":
+                    args = spec["template"]["spec"]["containers"][0]["args"]
+                    for flag, value in zip(args, args[1:]):
+                        if flag == "--additional-namespaces":
+                            watched.update(value.split(","))
+                if kind == "RoleBinding" and doc["roleRef"]["name"] == "secrets-unsealer":
+                    if any(
+                        subject["kind"] == "ServiceAccount"
+                        and subject["name"] == subject.get("namespace") == "sealed-secrets"
+                        for subject in doc["subjects"]
+                    ):
+                        unsealers.add(meta["namespace"])
             if kind in {
                 "Namespace",
                 "PersistentVolumeClaim",
@@ -115,6 +133,9 @@ def check_deployment(targets):
                 raise ValueError(
                     f"{app}: rendered images differ from the approved release"
                 )
+    missing = sealed - (watched & unsealers)
+    if missing:
+        raise ValueError(f"Missing Sealed Secrets watch or role binding: {sorted(missing)}")
     if has_claims and not retained:
         raise ValueError("Claims require a retained local-path storage class")
     return "Verified sync, image, restore, storage and network policies for rendered resources"
