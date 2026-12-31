@@ -98,6 +98,16 @@ spec:
         - protocol: TCP
           port: 8080
     - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: achtung
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: achtung
+      ports:
+        - protocol: TCP
+          port: 9090
+    - to:
         - podSelector:
             matchLabels:
               app.kubernetes.io/name: node-exporter

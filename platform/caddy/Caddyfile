@@ -40,3 +40,16 @@ changes.jedski.pl {
 www.changes.jedski.pl {
 	redir https://changes.jedski.pl{uri} permanent
 }
+
+achtung.jedski.pl {
+	@private path /metrics* /healthz* /readyz*
+	route {
+		respond @private 404
+		# Caddy replaces untrusted X-Forwarded-For and upgrades /ws.
+		reverse_proxy achtung.achtung.svc.cluster.local:8080
+	}
+}
+
+www.achtung.jedski.pl {
+	redir https://achtung.jedski.pl{uri} permanent
+}

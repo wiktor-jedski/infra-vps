@@ -1,5 +1,5 @@
 {{/* Grant writes only where the root deploys workloads. */}}
-{{ range $ns := list "homepage" "obiad" "changes" "edge" "observability" }}
+{{ range $ns := list "homepage" "obiad" "changes" "achtung" "edge" "observability" }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role

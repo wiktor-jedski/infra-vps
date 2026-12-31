@@ -4,6 +4,8 @@ metadata:
   name: caddy
 spec:
   type: LoadBalancer
+  # Preserve the source IP for per-client traffic limits.
+  externalTrafficPolicy: Local
   selector:
     app.kubernetes.io/name: caddy
   ports:

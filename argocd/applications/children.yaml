@@ -34,6 +34,17 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
+  name: achtung
+  namespace: argocd
+spec:
+  source:
+    path: apps/achtung
+  destination:
+    namespace: achtung
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
   name: caddy
   namespace: argocd
 spec:

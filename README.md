@@ -29,6 +29,7 @@ flowchart LR
         edge -->|static files| ow[Obiad web]
         edge -->|/api/*| oa[Obiad API]
         edge --> cw[Changes web]
+        edge <-->|HTTP and WS| game[Achtung]
         cw -->|/api/*| ca[Changes API]
         oa --> meals[(Obiad PostgreSQL)]
         ca --> records[(Changes PostgreSQL)]
@@ -36,7 +37,7 @@ flowchart LR
 
         argo[Argo CD] -. sync .-> state["Apps · edge · monitoring"]
         grafana[Grafana] -->|query| prom[Prometheus]
-        prom -. scrape .-> targets["Homepage · APIs · node exporter"]
+        prom -. scrape .-> targets["Homepage · APIs · Achtung · node exporter"]
     end
 
     admin([Operator]) -->|private forward| grafana
@@ -80,6 +81,7 @@ flowchart LR
     k3s --> home[Homepage]
     k3s --> obiad[Obiad]
     k3s --> changes[Changes]
+    k3s --> game[Achtung]
 
     classDef default fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
     classDef registry fill:#fef3c7,stroke:#b45309,color:#78350f

@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: achtung
+resources:
+  - deployment.yaml
+  - service.yaml
+  - ghcr.sealed.json
+components:
+  - ../../components/ghcr
+  - images
+configMapGenerator:
+  - name: achtung
+    options:
+      immutable: true
+    literals:
+      - ACHTUNG_TRUST_PROXY=true
+      - ACHTUNG_ORIGIN=https://achtung.jedski.pl
