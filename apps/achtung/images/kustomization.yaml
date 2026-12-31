@@ -2,4 +2,4 @@ apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 images:
   - name: ghcr.io/wiktor-jedski/achtung
-    digest: sha256:cc7c846bda744b194a093fd5c254147273ec132dd5838ff7ee8a6e8e0f1ac043
+    digest: sha256:1b4ec3b5687306abe22f163e287adc20a8565a7b830b84ee7ee5bc37b5a00680
